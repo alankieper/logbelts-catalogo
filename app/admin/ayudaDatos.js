@@ -37,17 +37,18 @@ export const AYUDA = {
     titulo: 'Distribuidores',
     para: 'Los negocios que aparecen en "Dónde comprar" de la web.',
     pasos: [
-      'Agregá el nombre, la dirección y el teléfono del negocio.',
-      'Dejalo marcado como público para que se vea en la web.',
-      'Ordenalos por provincia para que los clientes encuentren el más cercano.',
+      'Agregá el nombre, la dirección, la localidad y el teléfono del negocio.',
+      'El lugar en el mapa se busca solo con la dirección.',
+      'Si tenés la lista completa, usá "Cargar muchos juntos desde Excel".',
     ],
   },
   metricas: {
     titulo: 'Métricas',
-    para: 'Cuánta gente entra al catálogo, qué busca y qué productos mira más.',
+    para: 'Cuánta gente entra a la web, desde qué ciudad, qué busca y qué productos mira más.',
     pasos: [
       'Elegí el período arriba (por ejemplo, últimos 30 días).',
-      'Mirá las búsquedas sin resultado: son repuestos que piden los clientes y no encuentran.',
+      'En el mapa, las provincias más oscuras son las que más visitas traen. Pasá el mouse para ver el número.',
+      'Mirá la lista de ciudades para saber desde dónde te ven y cuándo fue la última vez.',
       'Tocá un cliente de la lista para ver qué buscó y qué miró.',
     ],
     cuidado: 'Conviene darle una mirada una vez por semana para ver qué se pide más.',
@@ -166,6 +167,25 @@ export const AYUDA = {
       'Revisá siempre el resultado antes de aprobarlo.',
     ],
     cuidado: 'Si tenés dudas, no sigas: consultalo antes.',
+  },
+  ajustes: {
+    titulo: 'Ajustes de la web',
+    para: 'Interruptores que cambian cómo funciona la web para los clientes.',
+    pasos: [
+      '"Pedir datos para ver el catálogo": si lo prendés, el cliente deja su empresa y teléfono una sola vez antes de mirar.',
+      'Con eso, en Métricas vas a ver qué buscó y qué miró cada cliente.',
+    ],
+    cuidado: 'Pedir datos puede hacer que algunos se vayan sin mirar. Conviene probarlo un tiempo y comparar.',
+  },
+  usuarios: {
+    titulo: 'Usuarios y llaves',
+    para: 'Quién entra al panel y qué ve cada uno. Esta pantalla la ves sólo vos.',
+    pasos: [
+      'Prendé o apagá las pantallas de cada persona y tocá "Guardar llaves".',
+      'Para que alguien pueda entrar, tocá "Generar contraseña" y pasásela junto con su usuario.',
+      'Las "Mejoras dentro de Métricas" se prenden una por una, cuando quieras dárselas.',
+    ],
+    cuidado: 'Lo que está apagado no aparece en el menú de esa persona ni se nota que existe.',
   },
   visitante: {
     titulo: 'Ficha de un cliente',
