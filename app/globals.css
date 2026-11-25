@@ -44,7 +44,8 @@
   --shadow: 0 1px 2px rgba(20,28,50,.06), 0 8px 24px rgba(20,28,50,.06);
   --f-display: 'Dunk95', 'Anton', Impact, system-ui, sans-serif;
   --f-body: 'Aktiv Grotesk', system-ui, -apple-system, sans-serif;
-  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Códigos: misma Aktiv Grotesk con números de ancho fijo (siempre Dunk95 / Aktiv Grotesk) */
+  --f-mono: 'Aktiv Grotesk', system-ui, sans-serif;
   --maxw: 1220px;
 
   /* Escala tipografica unificada con la web institucional (base 16px) */
@@ -225,7 +226,7 @@ main.cat p { line-height: var(--lh-larga); }
 .card .thumb .noimg__t { font-size: 10.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
 .card:hover .thumb .noimg__dib { color: var(--brand-ink); opacity: .6; }
 .card .body { padding: 12px 13px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-/* Codigo Logbelts en su renglon, monoespaciado, chico y tenue */
+/* Codigo Logbelts en su renglon, chico y tenue (Aktiv Grotesk, numeros de ancho fijo) */
 .card .code {
   display: block; font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .04em;
   color: var(--ink-faint); font-weight: 600; font-variant-numeric: tabular-nums;

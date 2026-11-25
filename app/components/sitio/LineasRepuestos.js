@@ -341,7 +341,7 @@ export const CarburadorPlano = (p) => (
     <path {...L} d="M218 30h124M218 24v12M342 24v12" strokeWidth="0.8" />
     <path {...L} d="M530 110v190M524 110h12M524 300h12" strokeWidth="0.8" />
     <path {...L} d="M338 262l40 40h60" strokeWidth="0.8" />
-    <g fill="currentColor" stroke="none" fontFamily="ui-monospace, Consolas, monospace" fontSize="12" letterSpacing="2">
+    <g fill="currentColor" stroke="none" fontFamily="'Aktiv Grotesk', system-ui, sans-serif" fontSize="12" letterSpacing="2">
       <text x="248" y="18">Ø 24 mm</text>
       <text x="538" y="210" transform="rotate(90 538 210)">CUERPO</text>
       <text x="444" y="306">VENTURI</text>

@@ -24,7 +24,7 @@ export default function ErrorGrave({ error, reset }) {
           padding: '24px',
           background: '#f6f8fb',
           color: '#10233f',
-          fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+          fontFamily: "'Aktiv Grotesk', system-ui, -apple-system, sans-serif",
         }}
       >
         <div style={{ maxWidth: '520px', textAlign: 'center' }}>
