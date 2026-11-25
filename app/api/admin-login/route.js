@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { passwordCorrecta } from '../../../lib/adminPassword';
+import { verificarIngreso } from '../../../lib/usuariosAdmin';
+import { COOKIE_PANEL } from '../../../lib/admins';
 import { crearSesion, opcionesCookie, COOKIE_SESION, COOKIE_NOMBRE, DURACION_SEGUNDOS } from '../../../lib/sesion';
 import { esperaAntiFuerzaBruta, olvidarIntentos } from '../../../lib/intentosLogin';
 
 export const runtime = 'nodejs';
 
+// Entrar al panel con usuario + contraseña (tabla admin_usuarios).
 export async function POST(request) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'sin-ip';
   const espera = esperaAntiFuerzaBruta(ip);
@@ -16,20 +18,23 @@ export async function POST(request) {
   }
 
   const body = await request.json().catch(() => ({}));
-  if (!passwordCorrecta(body.password)) {
+  const u = await verificarIngreso(body.usuario, body.password);
+  if (!u) {
     esperaAntiFuerzaBruta(ip, true); // cuenta el intento fallido
-    return NextResponse.json({ ok: false, error: 'Contraseña incorrecta.' }, { status: 401 });
+    return NextResponse.json({ ok: false, error: 'Usuario o contraseña incorrectos.' }, { status: 401 });
   }
 
   olvidarIntentos(ip);
-  const sesion = await crearSesion('Admin');
+  const sesion = await crearSesion(`adm:${u.usuario}`);
   if (!sesion) {
     return NextResponse.json({ ok: false, error: 'Falta configurar el secreto de sesión en el servidor.' }, { status: 500 });
   }
 
   const response = NextResponse.json({ ok: true });
   response.cookies.set(COOKIE_SESION, sesion, opcionesCookie());
-  // sólo para mostrar el nombre en pantalla; no autoriza nada
-  response.cookies.set(COOKIE_NOMBRE, 'Admin', { path: '/', maxAge: DURACION_SEGUNDOS, sameSite: 'lax' });
+  // sólo para mostrar en pantalla; no autorizan nada
+  const vis = { path: '/', maxAge: DURACION_SEGUNDOS, sameSite: 'lax' };
+  response.cookies.set(COOKIE_NOMBRE, u.nombre, vis);
+  response.cookies.set(COOKIE_PANEL, '1', vis);
   return response;
 }

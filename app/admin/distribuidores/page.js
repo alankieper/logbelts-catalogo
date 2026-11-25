@@ -1,7 +1,7 @@
 import AdminHeader from '../AdminHeader';
 import { PROVINCIAS } from '../../../lib/provincias';
 import { escrituraDisponible, leerDistribuidores } from '../../../lib/distribuidores';
-import { borrarDistribuidorAction, guardarDistribuidorAction } from './actions';
+import { borrarDistribuidorAction, guardarDistribuidorAction, importarDistribuidoresAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +22,9 @@ function Formulario({ d = {} }) {
         </label>
         <label>Teléfono<input name="telefono" defaultValue={d.telefono || ''} /></label>
         <label>WhatsApp<input name="whatsapp" defaultValue={d.whatsapp || ''} /></label>
-        <label>Latitud (opcional)<input name="lat" defaultValue={d.lat ?? ''} placeholder="-34.6037" /></label>
-        <label>Longitud (opcional)<input name="lng" defaultValue={d.lng ?? ''} placeholder="-58.3816" /></label>
-        <label>Orden<input name="orden" type="number" defaultValue={d.orden ?? 0} /></label>
+        <input type="hidden" name="lat" value={d.lat ?? ''} />
+        <input type="hidden" name="lng" value={d.lng ?? ''} />
+        <input type="hidden" name="orden" value={d.orden ?? 0} />
         <label style={{ alignSelf: 'end', display: 'flex', gap: 8, alignItems: 'center', fontWeight: 400 }}>
           <input type="checkbox" name="publico" defaultChecked={d.publico !== false} /> Visible en “Dónde comprar”
         </label>
@@ -45,11 +45,12 @@ export default async function DistribuidoresAdmin({ searchParams }) {
         <div className="wrap">
           <h1>Distribuidores</h1>
           <p className="sub">
-            Comercios que aceptaron aparecer en el mapa público <a href="/donde-comprar">Dónde comprar</a>. Si no cargás
-            coordenadas, se ubican por la localidad (o la capital de la provincia).
+            Comercios que aceptaron aparecer en el mapa público <a href="/donde-comprar">Dónde comprar</a>. Con la dirección y la
+            localidad alcanza: el lugar en el mapa se busca solo.
           </p>
 
           {searchParams?.ok ? <p className="ok-msg">Listo.</p> : null}
+          {searchParams?.importados ? <p className="ok-msg">Se cargaron {searchParams.importados} distribuidores{searchParams.sinUbicar && searchParams.sinUbicar !== '0' ? ` (${searchParams.sinUbicar} sin ubicar en el mapa: revisá la dirección)` : ''}.</p> : null}
           {searchParams?.err ? <p className="err-msg">No se pudo guardar: {searchParams.err}</p> : null}
           {!escrituraDisponible ? (
             <div className="adm-aviso">
@@ -67,6 +68,19 @@ export default async function DistribuidoresAdmin({ searchParams }) {
             {editando ? <p style={{ marginTop: 10 }}><a href="/admin/distribuidores">Cancelar edición</a></p> : null}
           </div>
 
+          <details className="adm-card dist-excel">
+            <summary><b>Cargar muchos juntos desde Excel</b> <span className="mut">· para cuando tengas la lista completa</span></summary>
+            <ol className="dist-pasos">
+              <li><a href="/admin/distribuidores/modelo">Bajá la planilla modelo</a> (columnas: Nombre, Dirección, Localidad, Provincia, Teléfono, WhatsApp).</li>
+              <li>Completala, una fila por comercio. Se puede pegar la lista que ya tengan.</li>
+              <li>Subila acá. Se agregan todos y cada uno se ubica en el mapa por su dirección.</li>
+            </ol>
+            <form action={importarDistribuidoresAction} className="admbar">
+              <input type="file" name="archivo" accept=".xlsx,.xls,.csv" required />
+              <button className="btn" type="submit">Subir y cargar</button>
+            </form>
+          </details>
+
           {lista.length ? (
             <table className="admtable">
               <thead><tr><th>Comercio</th><th>Zona</th><th>Contacto</th><th>Mapa</th><th /></tr></thead>
@@ -76,7 +90,7 @@ export default async function DistribuidoresAdmin({ searchParams }) {
                     <td><b>{d.nombre}</b><div className="mut">{d.direccion}</div></td>
                     <td>{[d.localidad, d.provincia].filter(Boolean).join(', ')}</td>
                     <td>{[d.telefono, d.whatsapp].filter(Boolean).join(' · ') || '—'}</td>
-                    <td>{d.coord ? (d.aproximado ? 'Aproximado (provincia)' : 'OK') : 'Sin ubicar'}{d.publico ? '' : ' · oculto'}</td>
+                    <td>{d.coord ? (d.aproximado ? 'Aproximado (provincia)' : 'Ubicado') : 'Sin ubicar'}{d.publico ? '' : ' · oculto'}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <a href={`/admin/distribuidores?editar=${d.id}`}>Editar</a>
                       <form action={borrarDistribuidorAction} style={{ display: 'inline', marginLeft: 10 }}>

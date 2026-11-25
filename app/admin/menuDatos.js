@@ -28,6 +28,9 @@ export const ICONOS = {
   flecha: 'M6 9l6 6 6-6',
   menu: 'M4 7h16 M4 12h16 M4 17h16',
   cerrar: 'M6 6l12 12 M18 6L6 18',
+  usuarios: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+  llave: 'M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z M16 9.5h.01',
+  ajustes: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 };
 
 export const GRUPOS = [
@@ -66,6 +69,7 @@ export const GRUPOS = [
       { clave: 'temporada', href: '/admin/temporada', nombre: 'Temporada', icono: 'temporada', ayuda: 'Qué se destaca según la época del año' },
       { clave: 'material', href: '/admin/material', nombre: 'Material para distribuidores', icono: 'material', ayuda: 'Imágenes para armar placas' },
       { clave: 'manuales', href: '/admin/manuales', nombre: 'Manuales y despieces', icono: 'manuales', ayuda: 'Manuales y despieces por máquina' },
+      { clave: 'ajustes', href: '/admin/ajustes', nombre: 'Ajustes de la web', icono: 'ajustes', ayuda: 'Pedir datos al entrar al catálogo, y otros interruptores' },
     ],
   },
   {
@@ -76,6 +80,38 @@ export const GRUPOS = [
     items: [
       { clave: 'excel', href: '/admin/excel', nombre: 'Carga masiva (Excel)', icono: 'excel', ayuda: 'Bajar, editar y subir muchos productos juntos' },
       { clave: 'importar', href: '/admin/importar', nombre: 'Cargar catálogo PDF', icono: 'importar', ayuda: 'Leer un catálogo en PDF y cargarlo' },
+      { clave: 'catalogo-nuevo', href: '/admin/catalogo-nuevo', nombre: 'Fotos del catálogo nuevo', icono: 'fotos', ayuda: 'Elegir entre la foto de siempre y la del PDF nuevo' },
+    ],
+  },
+  {
+    id: 'maestro',
+    titulo: 'Maestro',
+    soloMaestro: true, // este grupo entero sólo lo ve el maestro, aunque se le dé la llave a otro
+    items: [
+      { clave: 'usuarios', href: '/admin/usuarios', nombre: 'Usuarios y llaves', icono: 'llave', ayuda: 'Quién entra al panel y qué ve cada uno' },
     ],
   },
 ];
+
+/**
+ * Pantallas que un usuario nuevo ve de entrada. El resto queda guardado para el maestro
+ * hasta que le prenda la llave a alguien desde "Usuarios y llaves".
+ */
+export const BASICAS = ['home', 'contactos', 'vendedores', 'distribuidores', 'metricas', 'productos', 'fotos', 'temporada', 'material', 'manuales'];
+
+/**
+ * Funciones extra DENTRO de una pantalla, que el maestro va habilitando de a poco.
+ * `dentro` es la pantalla donde aparecen (si no tiene esa pantalla, no le sirve la llave).
+ */
+export const EXTRAS = [
+  { clave: 'metricas-envivo', dentro: 'metricas', nombre: 'Mapa en vivo', ayuda: 'Quién está en la web ahora mismo y desde qué ciudad' },
+  { clave: 'metricas-comparar', dentro: 'metricas', nombre: 'Comparación con el período anterior', ayuda: 'Flechas de subió / bajó en cada número' },
+  { clave: 'metricas-horarios', dentro: 'metricas', nombre: 'Días y horarios en que entran', ayuda: 'Cuándo conviene publicar o mandar promociones' },
+  { clave: 'metricas-dispositivos', dentro: 'metricas', nombre: 'Celular o computadora', ayuda: 'Desde qué aparato entran' },
+  { clave: 'metricas-embudo', dentro: 'metricas', nombre: 'Camino hasta el pedido', ayuda: 'De los que entran, cuántos buscan, agregan y piden' },
+  { clave: 'metricas-reiniciar', dentro: 'metricas', nombre: 'Reiniciar estadísticas', ayuda: 'Borrar todo y empezar de cero (peligroso)' },
+  { clave: 'metricas-demo', dentro: 'metricas', nombre: 'Modo demostración', ayuda: 'Números inventados para mostrar el panel' },
+];
+
+/** Todas las pantallas que se pueden dar con una llave (todas menos las del grupo Maestro). */
+export const PANTALLAS = GRUPOS.filter((g) => !g.soloMaestro).flatMap((g) => g.items.map((i) => ({ ...i, grupo: g.titulo || 'Inicio' })));

@@ -31,7 +31,7 @@ export default async function ContactosAdmin({ searchParams }) {
       <AdminHeader activo="contactos" />
       <main className="adm">
         <div className="wrap">
-          <h1>Contactos</h1>
+          <h1>Consultas de clientes</h1>
           <p className="sub">Todo lo que llega desde la web: popup, formulario, búsquedas sin resultado y consultas por máquina. Cada contacto se asigna al vendedor de su provincia.</p>
 
           {searchParams?.ok ? <p className="ok-msg">Seguimiento guardado.</p> : null}

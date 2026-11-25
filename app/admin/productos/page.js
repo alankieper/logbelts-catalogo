@@ -6,6 +6,9 @@ export const dynamic = 'force-dynamic';
 
 const PAGE = 40;
 
+// Miniatura de la foto (puede ser una dirección completa o un archivo de /fotos)
+const miniatura = (f, v) => (f ? (/^https?:\/\//.test(f) ? f : `/fotos/${f}${v ? `?v=${encodeURIComponent(v)}` : ''}`) : null);
+
 export default async function ListaProductos({ searchParams }) {
   const q = (searchParams?.q || '').toString().trim().toLowerCase();
   const familia = (searchParams?.familia || '').toString();
@@ -15,6 +18,7 @@ export default async function ListaProductos({ searchParams }) {
   const pagina = Math.max(1, parseInt(searchParams?.p || '1', 10) || 1);
 
   let lista = await leerTodos();
+  const familias = [...new Set(lista.map((x) => x.familia).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   if (familia) lista = lista.filter((p) => p.familia === familia);
   if (soloDeriv) lista = lista.filter((p) => p.fuente_desc && p.fuente_desc.startsWith('derivada'));
   if (soloSinFoto) lista = lista.filter((p) => !p.foto);
@@ -56,7 +60,10 @@ export default async function ListaProductos({ searchParams }) {
 
           <form className="admbar" method="get">
             <input name="q" defaultValue={q} placeholder="Buscar código, nombre, marca, OEM…" style={{ minWidth: 260 }} />
-            {familia ? <input type="hidden" name="familia" value={familia} /> : null}
+            <select name="familia" defaultValue={familia} aria-label="Familia">
+              <option value="">Todas las familias</option>
+              {familias.map((f) => <option key={f} value={f}>{f}</option>)}
+            </select>
             {soloDeriv ? <input type="hidden" name="deriv" value="1" /> : null}
             <button className="btn" type="submit">Buscar</button>
             <a className="btn ghost" href="/admin/productos/nuevo">+ Agregar</a>
@@ -74,6 +81,7 @@ export default async function ListaProductos({ searchParams }) {
             <table className="admtable">
               <thead>
                 <tr>
+                  <th style={{ width: 56 }} aria-label="Foto" />
                   <th style={{ width: 84 }}>Código</th>
                   <th>Nombre</th>
                   <th style={{ width: 170 }}>Categoría</th>
@@ -86,6 +94,11 @@ export default async function ListaProductos({ searchParams }) {
                   const deriv = row.fuente_desc && row.fuente_desc.startsWith('derivada');
                   return (
                     <tr key={row.codigo}>
+                      <td>
+                        {row.foto ? (
+                          <img className="prod-mini" src={miniatura(row.foto, row.editado_en)} alt="" loading="lazy" width="44" height="44" />
+                        ) : <span className="prod-mini prod-mini--vacia" aria-label="Sin foto">—</span>}
+                      </td>
                       <td className="cod">{row.codigo}</td>
                       <td>
                         <a href={`/admin/productos/${encodeURIComponent(row.codigo)}`}>{row.nombre || row.clave_producto || '(sin nombre)'}</a>
@@ -108,7 +121,7 @@ export default async function ListaProductos({ searchParams }) {
                     </tr>
                   );
                 })}
-                {!slice.length ? <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: 30 }}>Sin resultados.</td></tr> : null}
+                {!slice.length ? <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: 30 }}>Sin resultados.</td></tr> : null}
               </tbody>
             </table>
           </div>

@@ -1,6 +1,7 @@
 import './globals.css';
 import { SITE_URL, robotsMeta } from '../lib/seo';
 import { MARCA, enFrase } from '../lib/marca';
+import RegistrarVisita from './components/RegistrarVisita';
 
 const TITULO_CATALOGO = `Catálogo ${MARCA.nombre}`;
 
@@ -60,7 +61,10 @@ export default function RootLayout({ children }) {
         <link rel="preload" href="/fonts/Dunk95TRIALVERSION-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <RegistrarVisita />
+      </body>
     </html>
   );
 }

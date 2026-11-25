@@ -1,5 +1,5 @@
 'use server';
-import { exigirAdmin } from '../../lib/sesionServidor';
+import { exigirAdmin, exigirPermiso } from '../../lib/sesionServidor';
 
 import { revalidatePath } from 'next/cache';
 import { refrescarCatalogo } from '../../lib/revalidar';
@@ -10,17 +10,17 @@ import { guardarAjustes } from '../../lib/ajustes';
 import { MODOS } from '../../lib/temporada';
 
 export async function cambiarGateClientes(formData) {
-  await exigirAdmin();
+  await exigirPermiso('ajustes');
   const activo = formData.get('activo') === '1';
   const d = (formData.get('d') || '30').toString();
   const r = await setGateClientes(activo);
-  revalidatePath('/admin/metricas');
-  redirect(`/admin/metricas?d=${encodeURIComponent(d)}${r.ok ? '' : '&errGate=1'}`);
+  revalidatePath('/admin/ajustes');
+  redirect(`/admin/ajustes?${r.ok ? 'ok=1' : 'errGate=1'}`);
 }
 
 // Reinicia las estadísticas (eventos y visitas). Exige escribir REINICIAR para evitar accidentes.
 export async function reiniciarEstadisticasAccion(formData) {
-  await exigirAdmin();
+  await exigirPermiso('metricas-reiniciar');
   const d = (formData.get('d') || '30').toString();
   const volver = (q) => redirect(`/admin/metricas?d=${encodeURIComponent(d)}&${q}#reiniciar`);
   if ((formData.get('confirmacion') || '').toString().trim() !== 'REINICIAR') volver('reinicio=confirmar');

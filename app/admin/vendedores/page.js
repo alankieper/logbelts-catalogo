@@ -33,42 +33,45 @@ export default async function Vendedores({ searchParams }) {
             </div>
           ) : null}
 
-          {vendedores.map((v) => (
-            <div key={v.id} className={'adm-card' + (v.activo ? '' : ' adm-inactivo')}>
-              <h3>
-                {v.nombre}
-                {v.activo ? null : <span className="est estado-descartado">Inactivo</span>}
-                <form action={cambiarActivo} style={{ marginLeft: 'auto' }}>
-                  <input type="hidden" name="id" value={v.id} />
-                  <input type="hidden" name="activo" value={String(v.activo)} />
-                  <span className="adm-acciones" style={{ marginTop: 0 }}>
-                    <button type="submit" className={v.activo ? 'ghost' : ''}>{v.activo ? 'Desactivar' : 'Activar'}</button>
-                  </span>
-                </form>
-              </h3>
-              <form action={guardarDatosVendedor}>
-                <input type="hidden" name="id" value={v.id} />
-                <div className="adm-form">
-                  <label>WhatsApp<input name="telefono" defaultValue={v.telefono || ''} placeholder="11 5555-5555" /></label>
-                  <label>Email para avisos<input name="email" type="email" defaultValue={v.email || ''} placeholder={`nombre@${DOMINIO}`} /></label>
-                  <label style={{ alignSelf: 'end', display: 'flex', gap: 8, alignItems: 'center', fontWeight: 400 }}>
-                    <input type="checkbox" name="recibe_contactos" defaultChecked={v.recibe_contactos !== false} /> Recibe contactos de la web
-                  </label>
-                  <fieldset className="full" style={{ border: 0, padding: 0, margin: 0 }}>
-                    <legend style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>Provincias que atiende (vacío = general)</legend>
-                    <div className="adm-provincias">
-                      {PROVINCIAS.map((p) => (
-                        <label key={p}>
-                          <input type="checkbox" name="provincias" value={p} defaultChecked={(v.provincias || []).includes(p)} /> {p}
-                        </label>
-                      ))}
+          <div className="vend-lista">
+            {vendedores.map((v) => {
+              const provs = v.provincias || [];
+              const resumen = provs.length === 0 ? 'Todo el país (general)' : provs.length <= 3 ? provs.join(', ') : `${provs.slice(0, 2).join(', ')} y ${provs.length - 2} más`;
+              return (
+                <div key={v.id} className={'vend-fila' + (v.activo ? '' : ' adm-inactivo')}>
+                  <form action={guardarDatosVendedor} className="vend-form">
+                    <input type="hidden" name="id" value={v.id} />
+                    <div className="vend-nombre">
+                      <b>{v.nombre}</b>
+                      {v.activo ? null : <span className="est estado-descartado">Inactivo</span>}
                     </div>
-                  </fieldset>
+                    <label className="vend-campo">WhatsApp<input name="telefono" defaultValue={v.telefono || ''} placeholder="11 5555-5555" inputMode="tel" /></label>
+                    <label className="vend-campo">Email para avisos<input name="email" type="email" defaultValue={v.email || ''} placeholder={`nombre@${DOMINIO}`} /></label>
+                    <details className="vend-prov">
+                      <summary><span>Atiende</span><b>{resumen}</b></summary>
+                      <div className="adm-provincias">
+                        {PROVINCIAS.map((p) => (
+                          <label key={p}>
+                            <input type="checkbox" name="provincias" value={p} defaultChecked={provs.includes(p)} /> {p}
+                          </label>
+                        ))}
+                      </div>
+                      <small>Sin ninguna marcada, atiende todo el país.</small>
+                    </details>
+                    <label className="vend-recibe">
+                      <input type="checkbox" name="recibe_contactos" defaultChecked={v.recibe_contactos !== false} /> Recibe consultas
+                    </label>
+                    <button type="submit" className="btn">Guardar</button>
+                  </form>
+                  <form action={cambiarActivo}>
+                    <input type="hidden" name="id" value={v.id} />
+                    <input type="hidden" name="activo" value={String(v.activo)} />
+                    <button type="submit" className="btn ghost">{v.activo ? 'Desactivar' : 'Activar'}</button>
+                  </form>
                 </div>
-                <div className="adm-acciones"><button type="submit">Guardar</button></div>
-              </form>
-            </div>
-          ))}
+              );
+            })}
+          </div>
 
           <form action={agregarVendedor} className="admbar" style={{ marginTop: 18 }}>
             <input name="nombre" required placeholder="Nombre del nuevo vendedor" />

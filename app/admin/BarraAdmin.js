@@ -18,8 +18,10 @@ function Icono({ nombre, tam = 22 }) {
  * · Celular / tablet: arriba queda una franja con el botón ☰ y la barra se abre como cajón desde la izquierda.
  * Los botones salen de menuDatos.js, agrupados por tema.
  */
-export default function BarraAdmin({ activo, pendientes = 0, logo, nombre }) {
+export default function BarraAdmin({ activo, pendientes = 0, logo, nombre, permitidas = [], quien = '' }) {
   const [abierto, setAbierto] = useState(false);
+  // sólo los botones que este usuario tiene habilitados; los grupos que quedan vacíos no se muestran
+  const grupos = GRUPOS.map((g) => ({ ...g, items: g.items.filter((i) => permitidas.includes(i.clave)) })).filter((g) => g.items.length);
   const [plegados, setPlegados] = useState(() =>
     Object.fromEntries(GRUPOS.map((g) => [g.id, !!g.plegado && !g.items.some((i) => i.clave === activo)]))
   );
@@ -63,12 +65,12 @@ export default function BarraAdmin({ activo, pendientes = 0, logo, nombre }) {
           <img src="/icons/admin-192.png" alt="" width="40" height="40" />
           <span className="adm-lbl">
             <b>Panel</b>
-            <small>{nombre}</small>
+            <small>{quien || nombre}</small>
           </span>
         </a>
 
         <nav className="adm-side__nav">
-          {GRUPOS.map((g) => {
+          {grupos.map((g) => {
             const cerrado = plegados[g.id];
             return (
               <div className="adm-grupo" key={g.id} data-cerrado={cerrado ? 'true' : undefined}>

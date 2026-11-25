@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { COLOR_TEXT_LIGHT_MUTED, FONT_TEXTO } from '../theme';
 import { IconCatalogo, IconAdmin, IconSalir } from './Icons';
-import { esAdmin } from '../../lib/admins';
 import { MARCA } from '../../lib/marca';
 
 const navBar = {
@@ -90,9 +89,11 @@ function obtenerUsuarioCookie() {
 export default function Nav() {
   const pathname = usePathname();
   const [usuario, setUsuario] = useState(null);
+  const [panel, setPanel] = useState(false);
 
   useEffect(() => {
     setUsuario(obtenerUsuarioCookie());
+    setPanel(/(?:^|; )lb_panel=1/.test(document.cookie));
   }, [pathname]);
 
   if (pathname && (pathname.startsWith('/login') || pathname.startsWith('/auth'))) {
@@ -109,7 +110,7 @@ export default function Nav() {
           <IconCatalogo width={15} height={15} />
           Catálogo
         </a>
-        {esAdmin(usuario) && (
+        {panel && (
           <a href="/admin" style={pathname?.startsWith('/admin') ? pillLinkActive : pillLink}>
             <IconAdmin width={15} height={15} />
             Admin

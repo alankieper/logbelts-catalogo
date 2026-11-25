@@ -8,6 +8,7 @@ import SubirMedia from '../../../components/SubirMedia';
 import EditorFoto from '../../../components/EditorFoto';
 import { MARCA } from '../../../../lib/marca';
 import { despieceDe, listarMaquinas, maquinasDeProducto } from '../../../../lib/maquinas';
+import { usuarioPanel } from '../../../../lib/sesionServidor';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,8 @@ export default async function EditarProducto({ params, searchParams }) {
   // Campo "Despiece": máquinas del producto. Si la base todavía no tiene la columna, se muestra
   // la carga inicial sin poder guardarla (ver supabase/despieces-para-pegar.sql).
   const despieceEditable = Array.isArray(p.despiece);
-  const [maquinasTodas, maquinasProducto] = await Promise.all([listarMaquinas(), maquinasDeProducto(p.codigo)]);
+  const [maquinasTodas, maquinasProducto, yo] = await Promise.all([listarMaquinas(), maquinasDeProducto(p.codigo), usuarioPanel()]);
+  const tecnico = !!yo?.maestro; // datos internos de la carga (página del PDF, lectura del código): sólo el maestro
 
   return (
     <>
@@ -49,14 +51,14 @@ export default async function EditarProducto({ params, searchParams }) {
             </details>
           </div>
           <p className="sub">
-            Origen: {p.origen} · página {p.pagina || '—'} · fuente descripción: {p.fuente_desc || '—'}
-            {p.editado_en ? ` · editado ${new Date(p.editado_en).toLocaleString('es-AR')}` : ''}
+            {tecnico ? `Origen: ${p.origen} · página ${p.pagina || '—'} · fuente descripción: ${p.fuente_desc || '—'}` : ''}
+            {p.editado_en ? `${tecnico ? ' · e' : 'E'}ditado el ${new Date(p.editado_en).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}` : ''}
           </p>
 
           {ok ? <div className="ok-msg">Cambios guardados.</div> : null}
           {err ? <div className="err-msg">{err}</div> : null}
 
-          <div className="cod-lectura">
+          {tecnico ? (<div className="cod-lectura">
             <p className="cod-lectura-title">Lectura del código <a href="/admin/codigos" className="cod-lectura-link">(ver tabla completa)</a></p>
             {dec.rubroNombre ? <span className="cod-tag">Rubro {dec.rubro} · {dec.rubroNombre}</span> : null}
             {dec.subrubroNombre ? <span className="cod-tag">Subrubro {dec.subrubro} · {dec.subrubroNombre}</span> : null}
@@ -67,7 +69,7 @@ export default async function EditarProducto({ params, searchParams }) {
                 Este código no coincide del todo con el esquema estándar (no afecta al producto): {dec.errores.join(' ')}
               </p>
             ) : null}
-          </div>
+          </div>) : null}
 
           <div className="prod-edit-grid">
             <div className="media-col">
