@@ -24,6 +24,8 @@
 @keyframes dsp-brillo { to { background-position: -200% 0; } }
 
 /* máquina de fondo y guías */
+.dsp-espada-logo rect { fill: #2f38ac; }
+:root[data-theme="oscuro"] .dsp-espada-logo rect { fill: #c9d1e3; }
 .dsp-base path { fill: none; stroke: var(--rule-strong); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .dsp-base--relleno path { fill: #a3adbd; stroke: none; }
 :root[data-theme="oscuro"] .dsp-base--relleno path { fill: #5b6578; }
@@ -88,6 +90,14 @@
 .dsp-lista-cant { font-size: 12px; color: var(--ink-faint); }
 
 .dsp-detalle-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.dsp-detalle-cab h3 { flex: 1; }
+.dsp-cerrar {
+  flex: none; width: 40px; height: 40px; margin: -6px -6px -6px 0; display: grid; place-items: center; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
+}
+.dsp-cerrar:hover { background: var(--dsp-lavado, #e8eefa); color: var(--ink); }
+:root[data-theme="oscuro"] .dsp-cerrar:hover { background: rgba(255, 255, 255, .08); }
+.dsp-cerrar:focus-visible { outline: 2px solid var(--dsp-azul-2, #2f38ac); outline-offset: 2px; }
 .dsp-reps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .dsp-rep {
   display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 10px; align-items: center;

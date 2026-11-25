@@ -179,6 +179,20 @@ details.solicitud-mini[open] > summary { margin-bottom: 4px; }
 .despiece-tile a.directo { color: var(--brand-ink); }
 .despiece-tile a:not(.directo):not(.repuestos) { color: var(--ink-soft); }
 .despiece-tile a.repuestos { color: var(--ink-faint); font-weight: 600; }
+.despiece-tile--logbelts { border-color: color-mix(in srgb, var(--brand) 35%, var(--rule)); }
+.despiece-tipos { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
+.despiece-tipo { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+.despiece-tipo span { font-size: 12px; font-weight: 600; opacity: .6; }
+.despiece-tipo:hover { background: var(--brand-wash); text-decoration: none; }
+.despiece-tipo[data-on="true"] { background: var(--brand); color: #fff; }
+.despiece-mas { margin-top: 8px; }
+.despiece-mas > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--rule-strong); font-size: 13.5px; font-weight: 700; color: var(--brand-ink); margin-bottom: 8px; transition: border-color 160ms ease; }
+.despiece-mas > summary::-webkit-details-marker { display: none; }
+.despiece-mas > summary:hover { border-color: var(--brand); }
+.despiece-mas > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.despiece-mas-menos, .despiece-mas[open] .despiece-mas-ver { display: none; }
+.despiece-mas[open] .despiece-mas-menos { display: inline; }
+.despiece-mas[open] > summary { order: 2; }
 .despiece-tile .sin { font-size: 12.5px; color: var(--ink-faint); }
 
 /* ---------- Celular: objetivos táctiles de al menos 44x44 ----------

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import BotonAgregar from './BotonAgregar';
 
 /**
@@ -10,13 +10,27 @@ import BotonAgregar from './BotonAgregar';
  *
  * src: JSON del dibujo (public/dibujos-despiece). productos: { [codigo]: { codigo, nombre, foto, marca } }.
  */
+// Lugar del logo en la espada del dibujo de motosierra (px del dibujo base, motosierra-canva.png recortado).
+// El logo mide 1254 x 620; va centrado sobre la hoja de la espada, sin medidas.
+const LOGO_ESPADA = { cx: 2540, cy: 912, alto: 210 };
+function espada(dibujo) {
+  if (!dibujo?.base_relleno) return null;
+  const m = dibujo.base.transform.match(/^translate\(([^)]+)\) scale\(([^)]+)\)/);
+  if (!m) return null;
+  const e = dibujo.espada || LOGO_ESPADA;
+  const w = (e.alto * 1254) / 620;
+  return { transform: `translate(${m[1]}) scale(${m[2]})`, x: e.cx - w / 2, y: e.cy - e.alto / 2, w, h: e.alto };
+}
+
 export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquina, productos }) {
   const [dibujo, setDibujo] = useState(null);
   const [error, setError] = useState(false);
   const [sobre, setSobre] = useState(null); // pieza bajo el mouse o con el foco
   const [fija, setFija] = useState(null); // pieza elegida con clic / toque / Enter
+  const [enLista, setEnLista] = useState(null); // pieza bajo el mouse en la lista: sólo se resalta en el dibujo
   const panelRef = useRef(null);
   const raizRef = useRef(null);
+  const idLogo = `dsp-logo-${useId().replace(/:/g, '')}`;
   const [tarjeta, setTarjeta] = useState(null); // { r, top }: vista previa del repuesto bajo el mouse
   const cierre = useRef(null);
 
@@ -48,9 +62,30 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
 
   const piezas = dibujo?.piezas || [];
   const porN = useMemo(() => new Map(piezas.map((p) => [p.n, p])), [piezas]);
-  const activa = sobre ?? fija;
-  const pieza = activa != null ? porN.get(activa) : null;
-  useEffect(() => setTarjeta(null), [activa]);
+  // el panel muestra la pieza del dibujo bajo el mouse o la fija; la lista sólo resalta en el dibujo
+  // (si cambiara el panel, la lista desaparecería bajo el mouse y quedaría trabado en esa pieza)
+  const activa = sobre ?? enLista ?? fija;
+  const enPanel = sobre ?? fija;
+  const pieza = enPanel != null ? porN.get(enPanel) : null;
+  useEffect(() => setTarjeta(null), [enPanel]);
+  // Escape cierra la pieza y vuelve a la lista completa, esté donde esté el foco
+  useEffect(() => {
+    const t = (e) => {
+      if (e.key === 'Escape') {
+        setFija(null);
+        setSobre(null);
+        setTarjeta(null);
+      }
+    };
+    window.addEventListener('keydown', t);
+    return () => window.removeEventListener('keydown', t);
+  }, []);
+  function cerrar() {
+    setFija(null);
+    setSobre(null);
+    setEnLista(null);
+    setTarjeta(null);
+  }
 
   function elegir(n, desdeLista = false) {
     const nueva = fija === n ? null : n;
@@ -94,6 +129,16 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
               ))}
             </g>
 
+            {/* logo Logbelts en la espada, como en las espadas que vendemos (sólo motosierras) */}
+            {espada(dibujo) ? (
+              <g className="dsp-espada-logo" transform={espada(dibujo).transform} aria-hidden="true">
+                <mask id={idLogo} maskUnits="userSpaceOnUse" x={espada(dibujo).x} y={espada(dibujo).y} width={espada(dibujo).w} height={espada(dibujo).h}>
+                  <image href="/logo-blanco.png" x={espada(dibujo).x} y={espada(dibujo).y} width={espada(dibujo).w} height={espada(dibujo).h} />
+                </mask>
+                <rect x={espada(dibujo).x} y={espada(dibujo).y} width={espada(dibujo).w} height={espada(dibujo).h} mask={`url(#${idLogo})`} />
+              </g>
+            ) : null}
+
             <g aria-hidden="true">
               {piezas.map((p) => (
                 <g key={p.n} className={`dsp-guia${activa === p.n ? ' es-activa' : ''}`}>
@@ -125,7 +170,8 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
                   aria-label={`${p.n}. ${p.nombre}: ${p.codigos.length} ${p.codigos.length === 1 ? 'repuesto' : 'repuestos'}`}
                   onMouseEnter={() => setSobre(p.n)}
                   onMouseLeave={() => setSobre(null)}
-                  onFocus={() => setSobre(p.n)}
+                  // sólo con teclado: un clic también da foco y dejaría la pieza trabada en el panel
+                  onFocus={(e) => e.currentTarget.matches(':focus-visible') && setSobre(p.n)}
                   onBlur={() => setSobre(null)}
                   onClick={() => elegir(p.n)}
                   onKeyDown={(e) => tecla(e, p.n)}
@@ -155,6 +201,9 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
             <div className="dsp-detalle-cab">
               <span className="dsp-badge">{pieza.n}</span>
               <h3>{pieza.nombre}</h3>
+              <button type="button" className="dsp-cerrar" onClick={cerrar} aria-label="Cerrar y ver todas las piezas" title="Cerrar (Esc)">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+              </button>
             </div>
             <ul className="dsp-reps">
               {repuestos(pieza).map((r) => (
@@ -174,11 +223,11 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
               ))}
             </ul>
             {fija != null ? (
-              <button type="button" className="dsp-volver" onClick={() => setFija(null)}>
+              <button type="button" className="dsp-volver" onClick={cerrar}>
                 ← Ver todas las piezas
               </button>
             ) : (
-              <p className="dsp-pista">Hacé clic en la pieza para dejarla fija.</p>
+              <p className="dsp-pista">Hacé clic en la pieza para dejarla fija. Con Esc volvés a la lista.</p>
             )}
           </div>
         ) : (
@@ -189,10 +238,10 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
                 <li key={p.n}>
                   <button
                     type="button"
-                    onMouseEnter={() => setSobre(p.n)}
-                    onMouseLeave={() => setSobre(null)}
+                    onMouseEnter={() => setEnLista(p.n)}
+                    onMouseLeave={() => setEnLista(null)}
                     onClick={() => {
-                      setSobre(null);
+                      setEnLista(null);
                       elegir(p.n, true);
                     }}
                   >
