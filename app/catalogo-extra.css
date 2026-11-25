@@ -185,14 +185,11 @@ details.solicitud-mini[open] > summary { margin-bottom: 4px; }
 .despiece-tipo span { font-size: 12px; font-weight: 600; opacity: .6; }
 .despiece-tipo:hover { background: var(--brand-wash); text-decoration: none; }
 .despiece-tipo[data-on="true"] { background: var(--brand); color: #fff; }
-.despiece-mas { margin-top: 8px; }
-.despiece-mas > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--rule-strong); font-size: 13.5px; font-weight: 700; color: var(--brand-ink); margin-bottom: 8px; transition: border-color 160ms ease; }
-.despiece-mas > summary::-webkit-details-marker { display: none; }
-.despiece-mas > summary:hover { border-color: var(--brand); }
-.despiece-mas > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.despiece-mas-menos, .despiece-mas[open] .despiece-mas-ver { display: none; }
-.despiece-mas[open] .despiece-mas-menos { display: inline; }
-.despiece-mas[open] > summary { order: 2; }
+.despiece-mas { margin-top: 8px; display: grid; gap: 8px; justify-items: start; }
+.despiece-mas > .despiece-grilla { width: 100%; }
+.despiece-mas-btn { cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--rule-strong); background: transparent; font: 700 13.5px var(--f-body); color: var(--brand-ink); transition: border-color 160ms ease; }
+.despiece-mas-btn:hover { border-color: var(--brand); }
+.despiece-mas-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .despiece-tile .sin { font-size: 12.5px; color: var(--ink-faint); }
 
 /* ---------- Celular: objetivos táctiles de al menos 44x44 ----------

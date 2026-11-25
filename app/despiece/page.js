@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import '../despiece-visor.css';
 import CatalogoHeader from '../components/CatalogoHeader';
 import CatalogoPie from '../components/CatalogoPie';
+import VerMasMaquinas from '../components/VerMasMaquinas';
 import { catalogoModelos, leerCurados } from '../../lib/despieces';
 import { linkDespiece } from '../../lib/despieceLinks';
 import { tieneDespieceOnline } from '../../lib/despieceOnline';
@@ -131,13 +132,9 @@ export default async function DespiecePage({ searchParams }) {
               <h2 className="page" style={{ fontSize: '1.15rem', margin: '0 0 10px' }}>{g.marca}</h2>
               <div className="despiece-grilla">{g.modelos.slice(0, VISIBLES).map((m) => tile(g, m))}</div>
               {g.modelos.length > VISIBLES ? (
-                <details className="despiece-mas">
-                  <summary>
-                    <span className="despiece-mas-ver">Ver {g.modelos.length - VISIBLES} más de {g.marca}</span>
-                    <span className="despiece-mas-menos">Ver menos</span>
-                  </summary>
+                <VerMasMaquinas cantidad={g.modelos.length - VISIBLES} marca={g.marca}>
                   <div className="despiece-grilla">{g.modelos.slice(VISIBLES).map((m) => tile(g, m))}</div>
-                </details>
+                </VerMasMaquinas>
               ) : null}
             </section>
           ))}
