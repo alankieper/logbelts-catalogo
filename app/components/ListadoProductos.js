@@ -23,7 +23,7 @@ import { paginar } from '../../lib/paginar';
  *  nav          { anterior, siguiente } para "Ir a la siguiente categoría" al final
  *  tipoNav      'categoría' | 'familia'
  */
-export default function ListadoProductos({ todos, base, searchParams, categorias = [], subcats = null, nav = null, tipoNav = 'categoría' }) {
+export default function ListadoProductos({ todos, base, searchParams, categorias = [], subcats = null, nav = null, tipoNav = 'categoría', tituloSub = 'Subcategoría' }) {
   const vistaFamilia = Array.isArray(subcats);
   const ordenSub = new Map((subcats || []).map((s, i) => [s.slug, i]));
   const nombreSub = new Map((subcats || []).map((s) => [s.slug, s.nombre]));
@@ -110,7 +110,7 @@ export default function ListadoProductos({ todos, base, searchParams, categorias
             <div className="fpanel">
               {vistaFamilia ? (
                 <div className="fgroup">
-                  <h4>Subcategoría</h4>
+                  <h4>{tituloSub}</h4>
                   <a className="fopt" href={qp({ sub: '' })} style={opcion(!subSel)}>
                     Todas <span className="n">{todos.length}</span>
                   </a>
@@ -156,7 +156,7 @@ export default function ListadoProductos({ todos, base, searchParams, categorias
             <VistaCatalogo />
             <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
               {vistaFamilia ? (
-                <a className="fmini" style={{ width: 'auto', padding: '6px 10px' }} href={qp({ orden: 'categoria' })} data-on={orden === 'categoria'}>Categoría</a>
+                <a className="fmini" style={{ width: 'auto', padding: '6px 10px' }} href={qp({ orden: 'categoria' })} data-on={orden === 'categoria'}>{tituloSub === 'Subcategoría' ? 'Categoría' : tituloSub}</a>
               ) : null}
               <a className="fmini" style={{ width: 'auto', padding: '6px 10px' }} href={qp({ orden: 'codigo' })} data-on={orden === 'codigo'}>Código</a>
               <a className="fmini" style={{ width: 'auto', padding: '6px 10px' }} href={qp({ orden: 'nombre' })} data-on={orden === 'nombre'}>Nombre</a>

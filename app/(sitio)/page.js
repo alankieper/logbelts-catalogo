@@ -182,6 +182,14 @@ export default async function Inicio() {
               <Link className="catalogo-portada__pdf" href="/descargas">Catálogos en PDF <Flecha /></Link>
             </div>
           </div>
+          <a className="catalogo-completo" href="/catalogo-completo">
+            <span className="catalogo-completo__txt">
+              <small>Sin elegir familia</small>
+              <strong>Ver el catálogo completo</strong>
+              <span>{familias.reduce((t, f) => t + f.count, 0).toLocaleString('es-AR')} repuestos de las {familias.length} familias juntos, con filtros por familia y marca.</span>
+            </span>
+            <span className="catalogo-completo__ir">Ver todo <Flecha /></span>
+          </a>
           <Dibujo className="tipos__grilla familias-grilla">
             {familias.map((f, i) => {
               const DibujoFamilia = dibujoFamilia(f.nombre);
