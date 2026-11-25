@@ -24,8 +24,11 @@
 @keyframes dsp-brillo { to { background-position: -200% 0; } }
 
 /* máquina de fondo y guías */
-.dsp-espada-logo rect { fill: #2f38ac; }
-:root[data-theme="oscuro"] .dsp-espada-logo rect { fill: #c9d1e3; }
+/* logo de la espada: mismo gris y mismo grosor de línea que la motosierra, como si fuera parte del dibujo */
+.dsp-espada-marca { fill: none; stroke: #a3adbd; stroke-width: 230; stroke-linejoin: round; }
+.dsp-espada-texto { fill: #a3adbd; }
+:root[data-theme="oscuro"] .dsp-espada-marca { stroke: #5b6578; }
+:root[data-theme="oscuro"] .dsp-espada-texto { fill: #5b6578; }
 .dsp-base path { fill: none; stroke: var(--rule-strong); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .dsp-base--relleno path { fill: #a3adbd; stroke: none; }
 :root[data-theme="oscuro"] .dsp-base--relleno path { fill: #5b6578; }

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import BotonAgregar from './BotonAgregar';
+import { LOGO_ESPADA as LOGO } from '../../lib/logoEspada';
 
 /**
  * Despiece dibujado por Logbelts: la máquina de fondo y cada repuesto en contorno, numerado.
@@ -30,7 +31,6 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
   const [enLista, setEnLista] = useState(null); // pieza bajo el mouse en la lista: sólo se resalta en el dibujo
   const panelRef = useRef(null);
   const raizRef = useRef(null);
-  const idLogo = `dsp-logo-${useId().replace(/:/g, '')}`;
   const [tarjeta, setTarjeta] = useState(null); // { r, top }: vista previa del repuesto bajo el mouse
   const cierre = useRef(null);
 
@@ -129,13 +129,13 @@ export default function DespiecePropio({ src, proporcion = '1800 / 1000', maquin
               ))}
             </g>
 
-            {/* logo Logbelts en la espada, como en las espadas que vendemos (sólo motosierras) */}
+            {/* logo Logbelts en la espada, con la misma línea que el dibujo (sólo motosierras) */}
             {espada(dibujo) ? (
               <g className="dsp-espada-logo" transform={espada(dibujo).transform} aria-hidden="true">
-                <mask id={idLogo} maskUnits="userSpaceOnUse" x={espada(dibujo).x} y={espada(dibujo).y} width={espada(dibujo).w} height={espada(dibujo).h}>
-                  <image href="/logo-blanco.png" x={espada(dibujo).x} y={espada(dibujo).y} width={espada(dibujo).w} height={espada(dibujo).h} />
-                </mask>
-                <rect x={espada(dibujo).x} y={espada(dibujo).y} width={espada(dibujo).w} height={espada(dibujo).h} mask={`url(#${idLogo})`} />
+                <g transform={`translate(${espada(dibujo).x} ${espada(dibujo).y}) scale(${espada(dibujo).h / LOGO.alto}) ${LOGO.transform}`}>
+                  <path className="dsp-espada-marca" d={LOGO.marca} />
+                  <path className="dsp-espada-texto" d={LOGO.texto} />
+                </g>
               </g>
             ) : null}
 
