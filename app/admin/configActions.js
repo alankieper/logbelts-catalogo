@@ -1,5 +1,5 @@
 'use server';
-import { exigirAdmin, exigirPermiso } from '../../lib/sesionServidor';
+import { exigirAdmin, exigirPermiso, exigirMaestro } from '../../lib/sesionServidor';
 
 import { revalidatePath } from 'next/cache';
 import { refrescarCatalogo } from '../../lib/revalidar';
@@ -39,4 +39,13 @@ export async function guardarTemporada(formData) {
   const r = await guardarAjustes({ temporada: modo });
   refrescarCatalogo();
   redirect(r.ok ? '/admin/temporada?ok=1' : `/admin/temporada?err=${encodeURIComponent(r.error)}`);
+}
+
+// "Material para tu comercio" en la web pública: sólo el maestro lo prende o apaga.
+export async function cambiarMostrarMaterial(formData) {
+  await exigirMaestro();
+  const r = await guardarAjustes({ mostrarMaterial: formData.get('mostrar') === '1' });
+  refrescarCatalogo();
+  revalidatePath('/admin/ajustes');
+  redirect(r.ok ? '/admin/ajustes?ok=1' : '/admin/ajustes?errGate=1');
 }

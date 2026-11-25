@@ -1,5 +1,6 @@
 import { SITE_URL, SITIO_PUBLICO } from '../lib/seo';
 import { modulo } from '../lib/marca';
+import { mostrarMaterial } from '../lib/ajustes';
 import { getFamilias, getMarcasConteo, leerTodosRaw } from '../lib/catalogo';
 import { listarMarcas, listarModelos } from '../lib/maquinas';
 
@@ -25,7 +26,7 @@ export default async function sitemap() {
       ...si('distribuidores', ['/distribuidores', '/donde-comprar']),
       ...si('lanzamientos', ['/lanzamientos']),
       ...si('tutoriales', ['/tutoriales']),
-      ...si('material', ['/material']),
+      ...((await mostrarMaterial()) ? si('material', ['/material']) : []),
       ...si('guias', ['/guias', '/guias/correas', '/guias/espadas-y-cadenas', '/guias/tanza-o-cuchilla']),
       ...si('pedidoRapido', ['/pedido-rapido']),
       ...si('maquinas', ['/maquinas'])].map(p => ({

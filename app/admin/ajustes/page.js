@@ -1,13 +1,15 @@
 import AdminHeader from '../AdminHeader';
 import { gateClientesActivo } from '../../../lib/config';
 import { leerVisitantes } from '../../../lib/visitantes';
-import { cambiarGateClientes } from '../configActions';
+import { cambiarGateClientes, cambiarMostrarMaterial } from '../configActions';
+import { mostrarMaterial } from '../../../lib/ajustes';
+import { usuarioPanel } from '../../../lib/sesionServidor';
 
 export const dynamic = 'force-dynamic';
 
 // Interruptores de la web pública. Por ahora: pedir datos (empresa + teléfono) antes de ver el catálogo.
 export default async function Ajustes({ searchParams }) {
-  const [activo, visitantes] = await Promise.all([gateClientesActivo(), leerVisitantes()]);
+  const [activo, visitantes, material, yo] = await Promise.all([gateClientesActivo(), leerVisitantes(), mostrarMaterial(), usuarioPanel()]);
   return (
     <>
       <AdminHeader activo="ajustes" />
@@ -33,6 +35,22 @@ export default async function Ajustes({ searchParams }) {
               <button type="submit" className={activo ? 'mgate-btn on' : 'mgate-btn'}>{activo ? 'Apagar' : 'Prender'}</button>
             </form>
           </section>
+
+          {yo?.maestro ? (
+            <section className="mcard mgate aj-maestro">
+              <div className="mgate-txt">
+                <h2>Material para tu comercio {material ? <span className="aj-estado aj-estado--on">Prendido</span> : <span className="aj-estado">Apagado</span>}</h2>
+                <p className="mut">
+                  La página de logos, fotos y placas para redes que los comercios pueden descargar. Apagada no aparece en la web
+                  ni en el pie de página. Este interruptor lo ves sólo vos.
+                </p>
+              </div>
+              <form action={cambiarMostrarMaterial}>
+                <input type="hidden" name="mostrar" value={material ? '0' : '1'} />
+                <button type="submit" className={material ? 'mgate-btn on' : 'mgate-btn'}>{material ? 'Apagar' : 'Prender'}</button>
+              </form>
+            </section>
+          ) : null}
         </div>
       </main>
     </>

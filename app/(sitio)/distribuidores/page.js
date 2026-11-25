@@ -2,12 +2,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { modulo } from '../../../lib/marca';
+import { mostrarMaterial } from '../../../lib/ajustes';
 import { CONDICIONES, PORTAL_DISTRIBUIDORES, img } from '../../../lib/sitio';
 
 export const metadata = { title: 'Portal Distribuidores' };
 
-export default function Distribuidores() {
+export default async function Distribuidores() {
   if (!modulo('distribuidores')) notFound();
+  const material = modulo('material') && (await mostrarMaterial());
 
   const condiciones = CONDICIONES.filter(c => c.texto);
 
@@ -58,7 +60,7 @@ export default function Distribuidores() {
           </div>
           <div className="herramientas__accesos herramientas__accesos--claro">
             {modulo('pedidoRapido') && <a href="/pedido-rapido"><strong>Pedido rápido</strong><span>Reponé stock pegando códigos o subiendo tu Excel.</span></a>}
-            {modulo('material') && <Link href="/material"><strong>Material para redes</strong><span>Logos, fotos y placas con el nombre de tu comercio.</span></Link>}
+            {material && <Link href="/material"><strong>Material para redes</strong><span>Logos, fotos y placas con el nombre de tu comercio.</span></Link>}
             <Link href="/donde-comprar"><strong>Dónde comprar</strong><span>Aparecé en el mapa para que te encuentren clientes de tu zona.</span></Link>
             <a href="/mi-cuenta"><strong>Mi cuenta</strong><span>Favoritos, pedidos anteriores y tu vendedor asignado.</span></a>
           </div>

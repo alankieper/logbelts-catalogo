@@ -3,7 +3,7 @@ import GeneradorPlaca from '../../components/sitio/GeneradorPlaca';
 import { notFound } from 'next/navigation';
 import { MARCA, modulo, slugMarca } from '../../../lib/marca';
 import { fotosMaterial } from '../../../lib/material';
-import { temporadaVigente } from '../../../lib/ajustes';
+import { temporadaVigente, mostrarMaterial } from '../../../lib/ajustes';
 
 export const metadata = {
   title: 'Material para distribuidores',
@@ -17,7 +17,7 @@ export const metadata = {
 export const revalidate = 3600;
 
 export default async function Material() {
-  if (!modulo('material')) notFound();
+  if (!modulo('material') || !(await mostrarMaterial())) notFound();
   const [FOTOS, estado] = await Promise.all([fotosMaterial(), temporadaVigente().catch(() => null)]);
 
   return (

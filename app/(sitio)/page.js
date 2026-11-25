@@ -5,7 +5,7 @@ import { temporadaVigente } from '../../lib/ajustes';
 import { FAMILIAS_INICIO, TEMPORADAS, esDeTemporada } from '../../lib/temporada';
 import '../familias-portada.css';
 import { logosClaros, logosMarcas } from '../../lib/logosMarcas';
-import { datosSelector, datosSelectorDespiece, maquinasConDespiece } from '../../lib/maquinas';
+import { datosSelector, maquinasConDespiece } from '../../lib/maquinas';
 import '../despiece-visor.css';
 import { img } from '../../lib/sitio';
 import { MARCA, enFrase, modulo } from '../../lib/marca';
@@ -100,6 +100,7 @@ const PRODUCTOS_HERO = [
 ];
 
 export default async function Inicio() {
+  const despiecesPopulares = modulo('despiece') ? await maquinasConDespiece(8) : [];
   const [marcas, familias, estado] = await Promise.all([marcasDelCatalogo(), familiasDelCatalogo(), temporadaDeLaPortada()]);
   const temporada = estado?.temporada || TEMPORADAS.cesped;
   const familiasTemporada = familias.filter((f) => esDeTemporada(f.slug, estado)).slice(0, 3);
@@ -199,16 +200,28 @@ export default async function Inicio() {
         </div>
       </section>
       {modulo('maquinas') && (
-      <section className="herramientas oscuro con-decor" aria-labelledby="herramientas-titulo">
+      <section className="herramientas oscuro con-decor" id="despieces" aria-labelledby="herramientas-titulo">
         <Decor Icono={Correa} clase="decor--der-arriba decor--grande" />
         <div className="contenedor herramientas__grilla">
           <div>
             <p className="antetitulo">Encontrá el repuesto correcto</p>
             <h2 id="herramientas-titulo" className="titulo-seccion">¿Para qué {MARCA.maquinas.singular} es?</h2>
-            <p className="bajada">Elegí marca y modelo y te mostramos los repuestos compatibles del catálogo.</p>
+            <p className="bajada">
+              Elegí marca y modelo: te mostramos los repuestos compatibles del catálogo y, si la {MARCA.maquinas.singular} tiene despiece,
+              el dibujo de cada parte con los repuestos que van en cada una.
+            </p>
           </div>
           <div>
             <SelectorMaquina datos={await datosSelector()} oscuro />
+            {modulo('despiece') && despiecesPopulares.length ? (
+              <div className="despieces-populares" aria-label="Despieces más buscados">
+                <span className="despieces-populares__titulo">Despieces más buscados:</span>
+                {despiecesPopulares.map((m) => (
+                  <a key={m.clave} href={`/maquinas/${m.marcaSlug}/${m.modeloSlug}#despiece`}>{m.texto}</a>
+                ))}
+                <a href="/despiece">Todos los despieces →</a>
+              </div>
+            ) : null}
             <div className="herramientas__accesos">
               {modulo('pedidoRapido') && <a href="/pedido-rapido"><strong>Pedido rápido</strong><span>Pegá tus códigos o subí un Excel</span></a>}
               {modulo('guias') && <Link href="/guias"><strong>Guías técnicas</strong><span>Correas, espadas y cadenas por medida</span></Link>}
@@ -218,28 +231,6 @@ export default async function Inicio() {
         </div>
       </section>
       )}
-      {modulo('despiece') && (await maquinasConDespiece(1)).length ? (
-      <section className="herramientas oscuro despieces-portada" id="despieces" aria-labelledby="despieces-titulo">
-        <div className="contenedor herramientas__grilla">
-          <div>
-            <p className="antetitulo">Despieces</p>
-            <h2 id="despieces-titulo" className="titulo-seccion">Mirá el despiece de tu {MARCA.maquinas.singular}</h2>
-            <p className="bajada">
-              Elegí marca y modelo: te mostramos los dibujos de cada parte (cilindro, carburador, arranque…) y qué repuestos van en cada una.
-            </p>
-          </div>
-          <div>
-            <SelectorMaquina datos={await datosSelectorDespiece()} oscuro despiece />
-            <div className="despieces-populares" aria-label="Despieces más buscados">
-              {(await maquinasConDespiece(8)).map((m) => (
-                <a key={m.clave} href={`/maquinas/${m.marcaSlug}/${m.modeloSlug}#despiece`}>{m.texto}</a>
-              ))}
-              <a href="/despiece">Todos los despieces →</a>
-            </div>
-          </div>
-        </div>
-      </section>
-      ) : null}
       <section className="seccion tipos con-decor" aria-labelledby="tipos-titulo">
         <Decor Icono={Carburador} clase="decor--izq-arriba decor--enorme" />
         <Decor Icono={FiltroAire} clase="decor--der-abajo" />

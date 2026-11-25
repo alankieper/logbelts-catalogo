@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { CATALOGO, CONTACTO, NAV, PORTAL_DISTRIBUIDORES, telHref } from '../../../lib/sitio';
 import { MARCA, modulo } from '../../../lib/marca';
+import { mostrarMaterial } from '../../../lib/ajustes';
 
-export default function Pie() {
+export default async function Pie() {
+  const material = modulo('material') && (await mostrarMaterial());
   return (
     <footer className="sitio-pie">
       <div className="contenedor sitio-pie__grilla">
@@ -34,7 +36,7 @@ export default function Pie() {
           <ul>
             <li><Link href="/contacto">Quiero ser distribuidor</Link></li>
             <li><Link href="/condiciones">Condiciones comerciales</Link></li>
-            {modulo('material') && <li><Link href="/material">Material para tu comercio</Link></li>}
+            {material && <li><Link href="/material">Material para tu comercio</Link></li>}
             <li><a href="/mi-cuenta">Mi cuenta</a></li>
             {modulo('distribuidores') && <li><a href={PORTAL_DISTRIBUIDORES} target="_blank" rel="noopener noreferrer">Portal B2B</a></li>}
           </ul>

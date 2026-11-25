@@ -107,3 +107,4 @@
 :root[data-theme="oscuro"] .ver-despiece__btn { background: #00408c; }
 :root[data-theme="oscuro"] .ver-despiece__btn:hover { background: #2f38ac; }
 @media (prefers-reduced-motion: reduce) { .ver-despiece__btn { transition: none; } .ver-despiece__btn:hover { transform: none; } }
+.despieces-populares__titulo { width: 100%; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, .75); }
