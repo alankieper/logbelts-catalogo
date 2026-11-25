@@ -1,9 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import Dibujo from '../../components/sitio/Dibujo';
 import { Flecha } from '../../components/sitio/Iconos';
 import { Binoculares, Cabezal, Correa, Diana, Escudo } from '../../components/sitio/LineasRepuestos';
-import { img } from '../../../lib/sitio';
 import { MARCA } from '../../../lib/marca';
 
 export const metadata = { title: 'Nosotros' };
@@ -46,25 +44,6 @@ export default function Nosotros() {
           <p className="aparecer" style={{ '--retraso': '.22s' }}>
             Importamos y distribuimos repuestos para bosque y jardín, y acompañamos a comercios y talleres de todo el país.
           </p>
-        </div>
-      </section>
-
-      <section className="seccion">
-        <div className="contenedor nosotros-intro">
-          <Dibujo className="revelar">
-            <p className="antetitulo">Quiénes somos</p>
-            <h2 className="titulo-seccion">Experiencia y solución</h2>
-            <p className="bajada">
-              Nos dedicamos exclusivamente a repuestos para bosque y jardín: conocemos lo que pasa en el campo y en el taller.
-            </p>
-            <p className="bajada">
-              No vendemos por vender: escuchamos, asesoramos y acompañamos a cada cliente para que trabaje mejor y gane más.
-            </p>
-          </Dibujo>
-          <Dibujo className="nosotros-fotos revelar revelar--lateral">
-            <Image src={img('35b7b447b348484c9263a1ec91cde1eff000')} alt={`Asesor de ${MARCA.nombre} explicando el uso de una desmalezadora`} width={540} height={828} sizes="(max-width: 900px) 45vw, 270px" />
-            <Image src={img('b07cb7ce240040feb30766b5e4571b47f000')} alt={`Asesor de ${MARCA.nombre} con cabezales y bobinas de tanza`} width={540} height={828} sizes="(max-width: 900px) 45vw, 270px" />
-          </Dibujo>
         </div>
       </section>
 
