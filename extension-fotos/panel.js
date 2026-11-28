@@ -222,6 +222,7 @@ function render() {
     const src = MODO === 'web' ? fotoWeb : MODO === 'llegada' ? fotoParaVer(p.foto) : null;
     const lens = $('#btn-lens');
     lens.hidden = !fotoWeb;
+    $('#btn-ia-datos').hidden = !(MODO === 'llegada' && p.foto);
     $('#btn-ia').textContent =
       MODO === 'llegada' ? (p.foto ? 'Google Modo IA con foto y datos del proveedor' : 'Google Modo IA con los datos del proveedor')
       : fotoWeb ? 'Google Modo IA con la foto actual' : 'Google Modo IA';
@@ -484,6 +485,13 @@ async function init() {
 
   document.querySelectorAll('[data-motor]').forEach((b) =>
     b.addEventListener('click', async () => {
+      if (b.dataset.motor === 'ia-datos') {
+        const p = LISTA.find((x) => x.c === E.actual);
+        if (!p) return;
+        const url = await chrome.runtime.sendMessage({ tipo: 'prepararIA', c: p.c, sinFoto: true });
+        if (url) abrir(url);
+        return;
+      }
       if (b.dataset.motor === 'ia') {
         const p = LISTA.find((x) => x.c === E.actual);
         const foto = fotoActualUrl(p?.foto);

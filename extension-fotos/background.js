@@ -237,10 +237,11 @@ function urlBusqueda(motor, q) {
 // ---------- Modo IA para "Próxima llegada" ----------
 // La foto del proveedor vive dentro de la extensión (no tiene link público), así que no se puede pasar por Lens.
 // Se deja preparada la consulta (foto + texto) y content.js la pega en el cuadro del Modo IA y la envía.
-function textoIA(p) {
+function textoIA(p, conFoto = !!p.foto) {
   return [
     'Necesito identificar este repuesto y conseguir fotos buenas de él para el catálogo de una distribuidora de repuestos de motores, motosierras y máquinas de jardín.',
-    p.foto ? 'La foto adjunta es la que manda el proveedor chino: es chica y de baja calidad, usala para reconocer el producto.' : '',
+    conFoto ? 'La foto adjunta es la que manda el proveedor chino: es chica y de baja calidad, usala sólo como ayuda para reconocer el producto.' : '',
+    conFoto ? 'IMPORTANTE: si la foto está borrosa o sólo se ve la caja o el blíster, ignorala y trabajá con los datos de abajo. No me pidas otra foto: respondé igual.' : '',
     'Datos del proveedor:',
     p.prov ? `- Código del proveedor: ${p.prov}` : '',
     `- Descripción: ${p.n}`,
@@ -248,21 +249,21 @@ function textoIA(p) {
     p.f && p.f !== 'Otros' ? `- Tipo de producto: ${p.f}` : '',
     '\nRespondé corto, sólo con esto:',
     '1. QUÉ ES: nombre en español y en inglés, para qué máquinas o motores sirve, y códigos OEM o equivalentes si los hay.',
-    `2. LAS 3 MEJORES FOTOS del mismo producto, ordenadas de la más parecida a la menos. Para cada una: el link, un porcentaje de coincidencia (0 a 100 %) con ${p.foto ? 'la foto del proveedor y ' : ''}la descripción, y en una sola línea por qué (qué coincide y qué no: forma, cantidad de agujeros o boquillas, modelo, medidas).`,
+    `2. LAS 3 MEJORES FOTOS del mismo producto, ordenadas de la más parecida a la menos. Para cada una: el link, un porcentaje de coincidencia (0 a 100 %) con ${conFoto ? 'la foto del proveedor y ' : ''}la descripción, y en una sola línea por qué (qué coincide y qué no: forma, cantidad de agujeros o boquillas, modelo, medidas).`,
     '3. Marcá con ⭐ la que recomendás usar. Si ninguna supera el 70 %, decilo claramente en vez de forzar una.',
     'Preferí fotos grandes, nítidas y con fondo blanco. No agregues más opciones ni explicaciones largas.',
   ].filter(Boolean).join('\n');
 }
 
-async function prepararIA(p) {
+async function prepararIA(p, sinFoto = false) {
   let foto = null;
-  if (p.foto?.startsWith('llegada/')) {
+  if (!sinFoto && p.foto?.startsWith('llegada/')) {
     const bytes = new Uint8Array(await (await fetch(chrome.runtime.getURL(p.foto))).arrayBuffer());
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     foto = `data:image/jpeg;base64,${btoa(bin)}`;
   }
-  await chrome.storage.local.set({ iaPegar: { ts: Date.now(), texto: textoIA(p), foto, nombre: `${p.c}.jpg` } });
+  await chrome.storage.local.set({ iaPegar: { ts: Date.now(), texto: textoIA(p, !!foto), foto, nombre: `${p.c}.jpg` } });
   return 'https://www.google.com/search?udm=50&q=';
 }
 
@@ -394,7 +395,7 @@ chrome.runtime.onMessage.addListener((msg, sender, responder) => {
   if (msg?.tipo === 'prepararIA') {
     lista('llegada')
       .then((l) => l.find((p) => p.c === msg.c))
-      .then((p) => (p ? prepararIA(p) : null))
+      .then((p) => (p ? prepararIA(p, !!msg.sinFoto) : null))
       .then(responder);
     return true;
   }

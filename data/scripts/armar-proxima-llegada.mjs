@@ -117,6 +117,18 @@ const TIPOS = [
   ['Arranques', /RECOIL|STARTER|CRANK/], ['Encendido', /IGNITION/], ['Dirección', /STEERING/], ['Cables', /CABLE/],
   ['Limas', /FILE/], ['Herramientas de limpieza', /CLEAN TOOL|PCS SET/],
 ];
+// Palabra que se suma al texto de búsqueda según el tipo (sin ella Google no sabe qué es "Husqvarna 128R").
+const PALABRA_TIPO = {
+  Carburadores: ['carburador', /CARBURE|CARBURAD/], 'Filtros de aire': ['filtro de aire', /AIR FILTER|FILTRO DE AIRE/],
+  'Filtros de combustible': ['filtro de combustible', /FUEL FILTER|FILTRO DE COMB/], 'Filtros de aceite': ['filtro de aceite', /OIL FILTER|FILTRO DE ACEITE/],
+  'Kits de reparación': ['kit de reparación', /REPAIR KIT|KIT DE REPAR/], Cuchillas: ['cuchilla', /BLADE|CUCHILLA/], Correas: ['correa', /BELT|CORREA/],
+  Arranques: ['arranque', /STARTER|RECOIL|ARRANQUE/], Encendido: ['bobina de encendido', /IGNITION|ENCENDIDO/], Cables: ['cable', /CABLE/], Limas: ['lima', /\bFILE\b|\bLIMA\b/],
+};
+const textoBusqueda = (prov, desc, familia) => {
+  const t = PALABRA_TIPO[familia];
+  const tipo = t && !t[1].test(String(desc || '').toUpperCase()) ? t[0] : '';
+  return [tipo, desc, prov].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+};
 const detectar = (tabla, ...textos) => {
   for (const t of textos) for (const [n, re] of tabla) if (t && re.test(String(t).toUpperCase())) return n;
   return null;
@@ -144,11 +156,12 @@ function agregar({ c, prov, desc, cant, obs, pl }) {
   vistos.add(c);
   const texto = [desc, pl?.desc].filter(Boolean).join(' ');
   const descLarga = pl?.desc && pl.desc.length > String(desc || '').length ? pl.desc : desc || pl?.desc || '';
+  const f = detectar(TIPOS, prov, texto) || 'Otros';
   lista.push({
     c,
     n: descLarga || prov || c,
-    b: [prov, descLarga].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
-    f: detectar(TIPOS, prov, texto) || 'Otros',
+    b: textoBusqueda(prov, descLarga, f),
+    f,
     s: pl?.proveedor || 'Sin lista de embarque',
     m: pl?.foto ? 'referencia' : 'sin_foto',
     mk: detectar(MARCAS, texto, prov),
