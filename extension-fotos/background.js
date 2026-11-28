@@ -1,11 +1,26 @@
 // Guarda la foto elegida para el producto actual.
 // Pestaña "Página web"      -> Descargas/fotos-catalogo/<codigo>.<ext>
 // Pestaña "Catálogo físico" -> Descargas/fotos-catalogo-fisico/<codigo>.<ext>
+// Pestaña "Próxima llegada" -> Descargas/fotos-proxima-llegada/<codigo>.<ext>
 const MIN_LADO_OK = 600;
 const MODOS = {
   web: { lista: 'lista.json', carpeta: 'fotos-catalogo', pref: '', orden: 'vistos' },
   fisico: { lista: 'lista-fisico.json', carpeta: 'fotos-catalogo-fisico', pref: 'f_', orden: 'peor' },
+  llegada: { lista: 'lista-llegada.json', carpeta: 'fotos-proxima-llegada', pref: 'l_', orden: 'codigo' },
 };
+// Nombre de carpeta prolijo y válido en Mac y Windows ("CILINDROS COMPLETOS" → "Cilindros completos").
+function nombreCarpeta(t) {
+  let x = String(t || '').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim();
+  if (x && x === x.toUpperCase()) x = x.charAt(0) + x.slice(1).toLowerCase();
+  x = x.slice(0, 60).replace(/[. -]+$/, '').replace(/^[. -]+/, '');
+  return x;
+}
+// Familia/Subcategoría del producto. En "Próxima llegada" la subcategoría es el proveedor, así que solo va la familia.
+function carpetaProducto(p, modo) {
+  const fam = nombreCarpeta(p.f) || 'Sin familia';
+  const sub = modo === 'llegada' ? '' : nombreCarpeta(p.s);
+  return sub && sub.toLowerCase() !== fam.toLowerCase() ? `${fam}/${sub}` : fam;
+}
 const clave = (modo, k) => MODOS[modo].pref + k;
 const filtroDefecto = (modo) => ({ m: 'todos', f: 'todas', o: MODOS[modo].orden });
 
@@ -59,7 +74,7 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(configurar);
 
 // ---------- orden y filtro (igual que en panel.js) ----------
-const SEVERIDAD = { manual: -1, sin_foto: 0, muy_baja: 1, baja: 2, regular: 3, falta: 0, equivocada: 1, provisoria: 2, mejorar: 3 };
+const SEVERIDAD = { manual: -1, sin_foto: 0, muy_baja: 1, baja: 2, regular: 3, falta: 0, equivocada: 1, provisoria: 2, mejorar: 3, referencia: 1 };
 const sev = (p) => SEVERIDAD[p.m] ?? 9;
 function ordenar(l, o) {
   const c = l.slice();
@@ -146,7 +161,8 @@ const esChica = (m) => {
 
 // ---------- búsqueda automática del siguiente producto ----------
 const SITIO = 'https://logbelts-web.vercel.app';
-const fotoUrl = (foto) => (!foto ? null : /^https?:\/\//.test(foto) ? foto : `${SITIO}/fotos/${foto}`);
+// Las fotos de "Próxima llegada" (llegada/...) viven dentro de la extensión: Google Lens no las puede abrir.
+const fotoUrl = (foto) => (!foto || foto.startsWith('llegada/') ? null : /^https?:\/\//.test(foto) ? foto : `${SITIO}/fotos/${foto}`);
 
 // ---------- subir a la web (bandeja "Fotos pendientes" del admin de logbelts-web) ----------
 // Deja la foto como la deja el importador: cuadrada (máx. 1000px), fondo blanco, centrada con margen, JPG.
@@ -218,13 +234,47 @@ function urlBusqueda(motor, q) {
   }
 }
 
+// ---------- Modo IA para "Próxima llegada" ----------
+// La foto del proveedor vive dentro de la extensión (no tiene link público), así que no se puede pasar por Lens.
+// Se deja preparada la consulta (foto + texto) y content.js la pega en el cuadro del Modo IA y la envía.
+function textoIA(p) {
+  return [
+    'Necesito identificar este repuesto y conseguir fotos buenas de él para el catálogo de una distribuidora de repuestos de motores, motosierras y máquinas de jardín.',
+    p.foto ? 'La foto adjunta es la que manda el proveedor chino: es chica y de baja calidad, usala para reconocer el producto.' : '',
+    'Datos del proveedor:',
+    p.prov ? `- Código del proveedor: ${p.prov}` : '',
+    `- Descripción: ${p.n}`,
+    p.mk ? `- Marca o compatible con: ${p.mk}` : '',
+    p.f && p.f !== 'Otros' ? `- Tipo de producto: ${p.f}` : '',
+    '\nRespondé corto, sólo con esto:',
+    '1. QUÉ ES: nombre en español y en inglés, para qué máquinas o motores sirve, y códigos OEM o equivalentes si los hay.',
+    `2. LAS 3 MEJORES FOTOS del mismo producto, ordenadas de la más parecida a la menos. Para cada una: el link, un porcentaje de coincidencia (0 a 100 %) con ${p.foto ? 'la foto del proveedor y ' : ''}la descripción, y en una sola línea por qué (qué coincide y qué no: forma, cantidad de agujeros o boquillas, modelo, medidas).`,
+    '3. Marcá con ⭐ la que recomendás usar. Si ninguna supera el 70 %, decilo claramente en vez de forzar una.',
+    'Preferí fotos grandes, nítidas y con fondo blanco. No agregues más opciones ni explicaciones largas.',
+  ].filter(Boolean).join('\n');
+}
+
+async function prepararIA(p) {
+  let foto = null;
+  if (p.foto?.startsWith('llegada/')) {
+    const bytes = new Uint8Array(await (await fetch(chrome.runtime.getURL(p.foto))).arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    foto = `data:image/jpeg;base64,${btoa(bin)}`;
+  }
+  await chrome.storage.local.set({ iaPegar: { ts: Date.now(), texto: textoIA(p), foto, nombre: `${p.c}.jpg` } });
+  return 'https://www.google.com/search?udm=50&q=';
+}
+
 // Después de guardar, abre la búsqueda del siguiente producto en la misma pestaña.
 // Modo IA con foto: se abre Lens con la foto y content.js la pasa al Modo IA.
-async function buscarSiguiente(tabId, prod, motor) {
+async function buscarSiguiente(tabId, prod, motor, modo) {
   if (!tabId || !prod || motor === 'no') return;
   const foto = fotoUrl(prod.foto);
   let url;
-  if (motor === 'ia' && foto) {
+  if (motor === 'ia' && modo === 'llegada') {
+    url = await prepararIA(prod);
+  } else if (motor === 'ia' && foto) {
     await chrome.storage.local.set({ iaConFoto: Date.now() });
     url = `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(foto)}`;
   } else {
@@ -268,7 +318,10 @@ async function guardar(candidatos, pagina, forzar, tabId) {
     };
   }
 
-  const carpeta = MODOS[e.modo].carpeta;
+  // Cada producto en la carpeta de su familia y subcategoría:
+  // Descargas/<carpeta de la pestaña>/<Familia>/<Subcategoría>/<codigo>.<ext>
+  const sub = carpetaProducto(prod, e.modo);
+  const carpeta = `${MODOS[e.modo].carpeta}/${sub}`;
   const previas = e.hechos[prod.c]?.fotos || [];
   let archivo = `${prod.c}${previas.length ? '-' + (previas.length + 1) : ''}.${mejor.ext}`;
   let destinoTexto = `${carpeta}/${archivo}`;
@@ -297,11 +350,12 @@ async function guardar(candidatos, pagina, forzar, tabId) {
   }
 
   const chica = esChica(mejor);
-  const foto = { archivo, url: mejor.url, pagina, ancho: mejor.ancho, alto: mejor.alto, huella: mejor.huella, fecha: new Date().toISOString() };
+  if (!nube) archivo = `${sub}/${archivo}`;
+  const foto = { archivo, url: mejor.url, pagina, ancho: mejor.ancho, alto: mejor.alto, huella: mejor.huella, chica, fecha: new Date().toISOString() };
   const hechos = { ...e.hechos, [prod.c]: { fotos: [...previas, foto] } };
   const huellas = { ...e.huellas, [mejor.huella]: prod.c };
-  // Si la foto es chica no avanzamos: así podés buscar una mejor para el mismo producto.
-  const sig = chica ? prod : siguientePendiente(todos, prod.c, hechos, e.filtro);
+  // Siempre avanza. Si la foto es chica queda marcada ("Foto chica") para buscar una mejor después.
+  const sig = siguientePendiente(todos, prod.c, hechos, e.filtro);
   await chrome.storage.local.set({
     [clave(e.modo, 'hechos')]: hechos,
     [clave(e.modo, 'huellas')]: huellas,
@@ -309,8 +363,8 @@ async function guardar(candidatos, pagina, forzar, tabId) {
   });
 
   const { autoBusqueda } = await chrome.storage.local.get({ autoBusqueda: 'ia' });
-  const auto = !chica && sig && sig.c !== prod.c && autoBusqueda !== 'no';
-  if (auto) buscarSiguiente(tabId, sig, autoBusqueda);
+  const auto = sig && sig.c !== prod.c && autoBusqueda !== 'no';
+  if (auto) buscarSiguiente(tabId, sig, autoBusqueda, e.modo);
 
   return {
     ok: true,
@@ -324,7 +378,7 @@ async function guardar(candidatos, pagina, forzar, tabId) {
     ancho: mejor.ancho,
     alto: mejor.alto,
     chica,
-    siguiente: chica ? null : sig?.b || null,
+    siguiente: sig && sig.c !== prod.c ? sig.b : null,
   };
 }
 
@@ -335,6 +389,13 @@ chrome.runtime.onMessage.addListener((msg, sender, responder) => {
   }
   if (msg?.tipo === 'medir') {
     medir(msg.candidatos).then(responder);
+    return true;
+  }
+  if (msg?.tipo === 'prepararIA') {
+    lista('llegada')
+      .then((l) => l.find((p) => p.c === msg.c))
+      .then((p) => (p ? prepararIA(p) : null))
+      .then(responder);
     return true;
   }
   if (msg?.tipo === 'conectar') {

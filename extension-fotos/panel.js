@@ -24,8 +24,19 @@ const MODOS = {
       mejorar: 'Foto a mejorar (fondo, tamaño)',
     },
   },
+  llegada: {
+    lista: 'lista-llegada.json',
+    pref: 'l_',
+    carpeta: 'fotos-proxima-llegada',
+    orden: 'codigo',
+    motivos: {
+      referencia: 'Solo foto chica del proveedor',
+      sin_foto: 'Sin foto',
+    },
+  },
 };
 const ETIQUETA = {
+  referencia: 'Foto proveedor',
   sin_foto: 'Sin foto', muy_baja: 'Muy chica', baja: 'Chica', regular: 'Regular',
   falta: 'Falta foto', equivocada: 'Foto equivocada', provisoria: 'Foto provisoria', mejorar: 'Mejorar',
   manual: 'Elegido a mano', ok: 'Foto OK', excluido: 'Excluido',
@@ -45,7 +56,7 @@ const clave = (k, modo = MODO) => MODOS[modo].pref + k;
 const filtroDefecto = (modo = MODO) => ({ m: 'todos', f: 'todas', o: MODOS[modo].orden });
 
 // ---------- orden y filtro (igual que en background.js) ----------
-const SEVERIDAD = { manual: -1, sin_foto: 0, muy_baja: 1, baja: 2, regular: 3, falta: 0, equivocada: 1, provisoria: 2, mejorar: 3 };
+const SEVERIDAD = { manual: -1, sin_foto: 0, muy_baja: 1, baja: 2, regular: 3, falta: 0, equivocada: 1, provisoria: 2, mejorar: 3, referencia: 1 };
 const sev = (p) => SEVERIDAD[p.m] ?? 9;
 function ordenar(l, o) {
   const c = l.slice();
@@ -102,9 +113,15 @@ function anterior(desde) {
   return l[(i - 1 + l.length) % l.length].c;
 }
 
+// Foto pública (sirve para Google Lens). Las de "Próxima llegada" están dentro de la extensión: no son públicas.
 function fotoActualUrl(foto) {
-  if (!foto) return null;
+  if (!foto || foto.startsWith('llegada/')) return null;
   return /^https?:\/\//.test(foto) ? foto : `${SITIO}/fotos/${foto}`;
+}
+// Foto para mostrar en el panel
+function fotoParaVer(foto) {
+  if (foto?.startsWith('llegada/')) return chrome.runtime.getURL(foto);
+  return fotoActualUrl(foto);
 }
 
 // ---------- pestañas ----------
@@ -120,7 +137,7 @@ async function cargarModo(modo) {
   OTROS_HECHOS = (await chrome.storage.local.get({ [clave('hechos', otroModo())]: {} }))[clave('hechos', otroModo())];
 
   document.querySelectorAll('[data-modo]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.modo === MODO)));
-  $('#carpeta').textContent = `Descargas\\${MODOS[MODO].carpeta}`;
+  $('#carpeta').textContent = `Descargas\\${MODOS[MODO].carpeta}\\(familia)\\(subcategoría)`;
 
   const motivos = MODOS[MODO].motivos;
   $('#f-motivo').replaceChildren(
@@ -148,11 +165,19 @@ async function cargarModo(modo) {
 }
 
 // ---------- dibujo ----------
+// Guardada pero chica: ninguna de sus fotos llega a 600px de lado (se marca para buscar una mejor después).
+const MIN_LADO_OK = 600;
+const soloChicas = (c) => {
+  const fotos = E.hechos[c]?.fotos || [];
+  return fotos.length > 0 && fotos.every((f) => f.chica ?? (f.ancho && Math.max(f.ancho, f.alto) < MIN_LADO_OK));
+};
+
 function render() {
   const l = filtrada();
   const hechas = l.filter((p) => E.hechos[p.c]).length;
+  const chicas = l.filter((p) => soloChicas(p.c)).length;
   $('#progreso-texto').textContent = LISTA.length
-    ? `${num(hechas)} de ${num(l.length)} productos con foto nueva`
+    ? `${num(hechas)} de ${num(l.length)} productos con foto nueva${chicas ? ` (${num(chicas)} con foto chica)` : ''}`
     : 'No encontré la lista de este catálogo. Pedile a Claude que la genere.';
   $('#barra').style.width = l.length ? `${(hechas / l.length) * 100}%` : '0';
 
@@ -173,8 +198,9 @@ function render() {
     }
     const hecho = E.hechos[p.c];
     const badge = $('#badge');
-    badge.className = 'badge m-' + (hecho ? 'hecho' : p.m);
-    badge.textContent = hecho ? 'Foto nueva guardada' : (ETIQUETA[p.m] || p.m) + (p.px ? ` · ${p.px}px` : '');
+    const chica = soloChicas(p.c);
+    badge.className = 'badge m-' + (chica ? 'chica' : hecho ? 'hecho' : p.m);
+    badge.textContent = chica ? 'Foto guardada, pero chica' : hecho ? 'Foto nueva guardada' : (ETIQUETA[p.m] || p.m) + (p.px ? ` · ${p.px}px` : '');
 
     const nota = $('#nota');
     const textoNota = [p.nota, p.pag ? `Dónde: ${p.pag}` : ''].filter(Boolean).join(' · ');
@@ -185,7 +211,7 @@ function render() {
     const otra = $('#otra');
     otra.hidden = !otras.length;
     if (otras.length) {
-      const destino = MODO === 'fisico' ? 'la página web' : 'el catálogo físico';
+      const destino = otroModo() === 'web' ? 'la página web' : 'el catálogo físico';
       otra.textContent = `Ya guardaste ${otras.length === 1 ? 'una foto' : otras.length + ' fotos'} de este código para ${destino}: ${otras.map((f) => f.archivo).join(', ')} (en Descargas\\${MODOS[otroModo()].carpeta}).`;
     }
 
@@ -193,10 +219,12 @@ function render() {
     // Igual queda disponible para buscar con Google Lens.
     const mini = $('#miniatura');
     const fotoWeb = fotoActualUrl(p.foto);
-    const src = MODO === 'web' ? fotoWeb : null;
+    const src = MODO === 'web' ? fotoWeb : MODO === 'llegada' ? fotoParaVer(p.foto) : null;
     const lens = $('#btn-lens');
     lens.hidden = !fotoWeb;
-    $('#btn-ia').textContent = fotoWeb ? 'Google Modo IA con la foto actual' : 'Google Modo IA';
+    $('#btn-ia').textContent =
+      MODO === 'llegada' ? (p.foto ? 'Google Modo IA con foto y datos del proveedor' : 'Google Modo IA con los datos del proveedor')
+      : fotoWeb ? 'Google Modo IA con la foto actual' : 'Google Modo IA';
     lens.textContent = MODO === 'web' ? 'Buscar con la foto actual (Google Lens)' : 'Buscar con la foto que tiene la página web (Google Lens)';
     if (mini.dataset.c !== MODO + p.c) {
       mini.dataset.c = MODO + p.c;
@@ -204,12 +232,12 @@ function render() {
       if (src) {
         const img = document.createElement('img');
         img.src = src;
-        img.alt = 'Foto actual en la página web';
-        img.title = 'Foto actual en la página web';
+        img.alt = MODO === 'llegada' ? 'Foto del proveedor (lista de embarque)' : 'Foto actual en la página web';
+        img.title = MODO === 'llegada' ? 'Foto chica del proveedor, para reconocer el producto' : 'Foto actual en la página web';
         mini.appendChild(img);
       } else {
         const s = document.createElement('span');
-        s.textContent = MODO === 'web' ? 'Sin foto' : 'Sin foto en el catálogo';
+        s.textContent = MODO === 'web' ? 'Sin foto' : MODO === 'llegada' ? 'Sin foto del proveedor' : 'Sin foto en el catálogo';
         mini.appendChild(s);
       }
     }
@@ -271,13 +299,16 @@ function renderLista(l) {
       n.title = p.nota ? `${p.n} · ${p.nota}` : p.n;
       const est = document.createElement('span');
       const hecho = !!E.hechos[p.c];
-      est.className = 'badge m-' + (hecho ? 'hecho' : p.m);
-      est.textContent = hecho ? 'Lista' : ETIQUETA[p.m] || p.m;
+      const chica = soloChicas(p.c);
+      est.className = 'badge m-' + (chica ? 'chica' : hecho ? 'hecho' : p.m);
+      est.textContent = chica ? 'Foto chica' : hecho ? 'Lista' : ETIQUETA[p.m] || p.m;
       b.append(c, n, est);
       li.appendChild(b);
       return li;
     }),
   );
+  const pendientes = l.filter((p) => !E.hechos[p.c]).length;
+  $('#lista-cuenta').textContent = `${num(pendientes)} pendientes · ${num(l.length - pendientes)} listas`;
   $('#lista-nota').textContent = filas.length > MAX_FILAS
     ? `Mostrando ${MAX_FILAS} de ${num(filas.length)}. Buscá por código o nombre para encontrar otros.`
     : filas.length ? '' : 'No hay productos que coincidan.';
@@ -322,12 +353,22 @@ async function exportar() {
 async function renderNube() {
   const { destino, nubeToken } = await chrome.storage.local.get({ destino: 'nube', nubeToken: null });
   const quiereNube = destino === 'nube';
-  $('#nube').hidden = MODO !== 'web';
+  const cuenta = $('#btn-cuenta');
+  cuenta.dataset.conectado = String(quiereNube && !!nubeToken);
+  cuenta.title = quiereNube && nubeToken ? 'Conectado a logbelts-web' : quiereNube ? 'Sin conectar: tocá para conectar con la web' : 'Guardando en la PC';
   $('#destino').value = destino;
   $('#nube-login').hidden = !quiereNube || !!nubeToken;
   $('#nube-estado').hidden = !quiereNube || !nubeToken;
   $('#carpeta').textContent =
-    MODO === 'web' && quiereNube && nubeToken ? 'la bandeja "Fotos pendientes" del admin de la web' : `Descargas\\${MODOS[MODO].carpeta}`;
+    MODO === 'web' && quiereNube && nubeToken ? 'la bandeja "Fotos pendientes" del admin de la web' : `Descargas\\${MODOS[MODO].carpeta}\\(familia)\\(subcategoría)`;
+}
+
+function abrirDesplegable(cual) {
+  for (const [id, boton] of [['cuenta', '#btn-cuenta'], ['ayuda', '#btn-ayuda']]) {
+    $(`#${id}`).hidden = cual !== id;
+    $(boton).setAttribute('aria-expanded', String(cual === id));
+  }
+  if (cual === 'cuenta' && !$('#nube-login').hidden) $('#nube-pass').focus();
 }
 
 // ---------- lupa: buscar en todo el catálogo ----------
@@ -446,7 +487,11 @@ async function init() {
       if (b.dataset.motor === 'ia') {
         const p = LISTA.find((x) => x.c === E.actual);
         const foto = fotoActualUrl(p?.foto);
-        if (foto) {
+        if (MODO === 'llegada' && p) {
+          // Foto del proveedor + todos los datos: content.js los pega en el Modo IA y envía la consulta.
+          const url = await chrome.runtime.sendMessage({ tipo: 'prepararIA', c: p.c });
+          if (url) abrir(url);
+        } else if (foto) {
           // Se abre Lens con la foto y content.js pasa esa búsqueda al Modo IA apenas carga.
           await chrome.storage.local.set({ iaConFoto: Date.now() });
           abrir(`https://lens.google.com/uploadbyurl?url=${encodeURIComponent(foto)}`);
@@ -544,7 +589,8 @@ async function init() {
     const r = await chrome.runtime.sendMessage({ tipo: 'conectar', password: pass });
     $('#nube-pass').value = '';
     $('#nube-msg').textContent = r?.ok ? '' : r?.error || 'No se pudo conectar.';
-    renderNube();
+    await renderNube();
+    if (r?.ok) abrirDesplegable(null); // conectado: se cierra el cuadro y queda sólo el ícono en verde
   };
   $('#nube-entrar').addEventListener('click', conectar);
   $('#nube-pass').addEventListener('keydown', (e) => e.key === 'Enter' && conectar());
@@ -556,12 +602,9 @@ async function init() {
     if (area === 'local' && ('nubeToken' in cambios || 'destino' in cambios)) renderNube();
   });
 
-  // ayuda "?"
-  $('#btn-ayuda').addEventListener('click', (e) => {
-    const abierta = e.currentTarget.getAttribute('aria-expanded') === 'true';
-    e.currentTarget.setAttribute('aria-expanded', String(!abierta));
-    $('#ayuda').hidden = abierta;
-  });
+  // ícono de cuenta y ayuda "?": se abre uno a la vez
+  $('#btn-cuenta').addEventListener('click', () => abrirDesplegable($('#cuenta').hidden ? 'cuenta' : null));
+  $('#btn-ayuda').addEventListener('click', () => abrirDesplegable($('#ayuda').hidden ? 'ayuda' : null));
 
   // lupa
   try {

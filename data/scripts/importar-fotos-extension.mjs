@@ -61,6 +61,7 @@ async function normalizar(entrada) {
 
 function mover(origen, destino) {
   try {
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
     fs.renameSync(origen, destino);
     return true;
   } catch {
@@ -77,9 +78,21 @@ function mover(origen, destino) {
 const productos = JSON.parse(fs.readFileSync('data/productos.json', 'utf8'));
 const idx = new Map(productos.map((p) => [p.codigo, p]));
 
+// La extensión guarda en subcarpetas (antes por día AAAA-MM-DD, ahora Familia/Subcategoría);
+// se recorren todas, menos "importadas". También se leen las fotos sueltas de antes.
+const encontradas = [];
+(function recorrer(rel) {
+  for (const f of fs.readdirSync(path.join(SRC, rel))) {
+    const r = rel ? path.join(rel, f) : f;
+    if (fs.statSync(path.join(SRC, r)).isDirectory()) {
+      if (!rel && f === 'importadas') continue;
+      recorrer(r);
+    } else encontradas.push(r);
+  }
+})('');
 const grupos = new Map();
-for (const f of fs.readdirSync(SRC)) {
-  const m = f.match(/^(\d+)(?:-\d+)?\.(jpe?g|png|webp|avif|gif)$/i);
+for (const f of encontradas) {
+  const m = path.basename(f).match(/^(\d+)(?:-\d+)?\.(jpe?g|png|webp|avif|gif)$/i);
   if (!m) continue;
   if (!grupos.has(m[1])) grupos.set(m[1], []);
   grupos.get(m[1]).push(f);

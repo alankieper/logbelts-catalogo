@@ -19,6 +19,42 @@
       url.searchParams.set('udm', '50');
       location.replace(url.toString());
     });
+
+    // "Próxima llegada": el panel deja preparada la foto del proveedor + los datos del producto.
+    // Acá se pegan en el cuadro del Modo IA (como si los pegaras a mano) y se envía la consulta.
+    chrome.storage.local.get({ iaPegar: null }).then(async ({ iaPegar }) => {
+      if (!iaPegar || Date.now() - iaPegar.ts > 60000 || new URL(location.href).searchParams.get('udm') !== '50') return;
+      await chrome.storage.local.set({ iaPegar: null });
+      const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+      const esperar = async (buscar, ms) => {
+        for (let t = 0; t < ms; t += 250) {
+          const x = buscar();
+          if (x) return x;
+          await pausa(250);
+        }
+        return null;
+      };
+      const caja = await esperar(() => [...document.querySelectorAll('textarea')].find((t) => t.offsetWidth > 0), 10000);
+      if (!caja) return;
+      caja.focus();
+      if (iaPegar.foto) {
+        const blob = await (await fetch(iaPegar.foto)).blob();
+        const dt = new DataTransfer();
+        dt.items.add(new File([blob], iaPegar.nombre || 'foto.jpg', { type: blob.type || 'image/jpeg' }));
+        caja.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+        await pausa(1500); // que Google termine de subir la foto
+      }
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(caja, iaPegar.texto);
+      caja.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: iaPegar.texto }));
+      const enviar = await esperar(() => {
+        const b = [...document.querySelectorAll('button,[role="button"]')].find(
+          (x) => x.offsetWidth > 0 && /^(enviar|send)$/i.test(x.getAttribute('aria-label') || ''),
+        );
+        return b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' ? b : null;
+      }, 15000);
+      await pausa(400);
+      enviar?.click();
+    });
   }
 
   const MARCA = '#2f52a8';
@@ -233,17 +269,15 @@
     if (!r) return avisar('No se pudo guardar', 'Recargá la página y probá de nuevo.', 'error');
     if (!r.ok) return avisar(r.duplicado ? 'Foto repetida' : 'No se pudo guardar', r.error, r.duplicado ? 'alerta' : 'error');
     const medida = r.ancho ? `${r.ancho}×${r.alto}px` : 'medida desconocida';
-    if (r.chica) {
-      return avisar(`Guardada ${r.archivo}, pero es chica (${medida})`, 'Sigo en este producto: si encontrás una mejor, Alt + clic de nuevo.', 'alerta');
-    }
     const detalle = [
       r.avisoNube,
+      r.chica ? 'Quedó marcada como chica para buscar una mejor después' : '',
       r.siguiente ? `Siguiente: ${r.siguiente}${r.auto ? ' · abriendo la búsqueda…' : ''}` : 'No quedan productos pendientes con este filtro.',
     ]
       .filter(Boolean)
       .join(' · ');
-    const titulo = r.nube ? `✓ Subida a la web para aprobar · ${medida}` : `✓ Guardada ${r.archivo} · ${medida}`;
-    avisar(titulo, detalle, r.avisoNube ? 'alerta' : 'ok');
+    const titulo = (r.nube ? `✓ Subida a la web para aprobar · ${medida}` : `✓ Guardada ${r.archivo} · ${medida}`) + (r.chica ? ' · chica' : '');
+    avisar(titulo, detalle, r.avisoNube || r.chica ? 'alerta' : 'ok');
   }
 
   // ---------- Alt + clic ----------
