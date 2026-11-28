@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export function generateMetadata({ searchParams }) {
   const q = (searchParams?.q || '').toString();
-  return { title: q ? `“${q}” — Catálogo ${MARCA.nombre}` : `Búsqueda — Catálogo ${MARCA.nombre}` };
+  return { title: q ? `Búsqueda: “${q}”` : `Búsqueda` };
 }
 
 export default async function BuscarPage({ searchParams }) {
@@ -24,7 +24,7 @@ export default async function BuscarPage({ searchParams }) {
   // Los resultados vienen ordenados por relevancia; se muestran de a 24
   const pag = paginar(res, searchParams?.pagina);
   const urlPagina = (n) => `/buscar?q=${encodeURIComponent(q)}${n > 1 ? `&pagina=${n}` : ''}`;
-  // Primer ejemplo de código del archivo de marca (ej: "5888"), para la ayuda de "sin resultados".
+  // Primer ejemplo de código del archivo de marca (ej: "2203015"), para la ayuda de "sin resultados".
   const ejemploCodigo = (MARCA.codigo.ejemplos || '').split('·')[0].trim();
 
   return (
@@ -41,8 +41,8 @@ export default async function BuscarPage({ searchParams }) {
           <h1 className="page">{q ? `Resultados para “${q}”` : 'Búsqueda'}</h1>
           <p className="lead">
             {q
-              ? `${res.length.toLocaleString('es-AR')} ${res.length === 1 ? 'producto' : 'productos'}. Se busca por ${MARCA.codigo.etiqueta.toLowerCase()}, código original, nombre, marca, modelo y descripción.`
-              : 'Escribí un código, un código original del fabricante, o una marca y modelo.'}
+              ? `${res.length.toLocaleString('es-AR')} ${res.length === 1 ? 'producto' : 'productos'}. Se busca por ${MARCA.codigo.etiqueta.toLowerCase()}, nombre, marca, modelo y descripción.`
+              : 'Escribí un código, el nombre del repuesto, o una marca y modelo.'}
           </p>
 
           {q && res.length ? (

@@ -372,6 +372,14 @@ function abrirDesplegable(cual) {
   if (cual === 'cuenta' && !$('#nube-login').hidden) $('#nube-pass').focus();
 }
 
+function abrirDesplegable(cual) {
+  for (const [id, boton] of [['cuenta', '#btn-cuenta'], ['ayuda', '#btn-ayuda']]) {
+    $(`#${id}`).hidden = cual !== id;
+    $(boton).setAttribute('aria-expanded', String(cual === id));
+  }
+  if (cual === 'cuenta' && !$('#nube-login').hidden) $('#nube-pass').focus();
+}
+
 // ---------- lupa: buscar en todo el catálogo ----------
 const normalizar = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
