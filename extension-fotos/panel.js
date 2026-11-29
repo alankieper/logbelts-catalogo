@@ -274,10 +274,10 @@ function render() {
     const src = MODO === 'web' || propio ? fotoWeb : MODO === 'llegada' ? fotoParaVer(p.foto) : null;
     const lens = $('#btn-lens');
     lens.hidden = !fotoWeb;
-    $('#btn-ia-datos').hidden = !(MODO === 'llegada' && p.foto);
+    $('#btn-ia-datos').hidden = !p.foto;
     $('#btn-ia').textContent =
       MODO === 'llegada' ? (p.foto ? 'Google Modo IA con foto y datos del proveedor' : 'Google Modo IA con los datos del proveedor')
-      : fotoWeb ? 'Google Modo IA con la foto actual' : 'Google Modo IA';
+      : fotoWeb ? 'Google Modo IA con la foto y los datos' : 'Google Modo IA con los datos del producto';
     lens.textContent = MODO === 'web' || propio ? 'Buscar con la foto actual (Google Lens)' : 'Buscar con la foto que tiene la página web (Google Lens)';
     if (mini.dataset.c !== MODO + p.c) {
       mini.dataset.c = MODO + p.c;
@@ -910,21 +910,16 @@ async function init() {
       if (b.dataset.motor === 'ia-datos') {
         const p = LISTA.find((x) => x.c === E.actual);
         if (!p) return;
-        const url = await chrome.runtime.sendMessage({ tipo: 'prepararIA', c: p.c, sinFoto: true });
+        const url = await chrome.runtime.sendMessage({ tipo: 'prepararIA', c: p.c, sinFoto: true, buscar: $('#q').value.trim() });
         if (url) abrir(url);
         return;
       }
       if (b.dataset.motor === 'ia') {
         const p = LISTA.find((x) => x.c === E.actual);
-        const foto = fotoActualUrl(p?.foto);
-        if (MODO === 'llegada' && p) {
-          // Foto del proveedor + todos los datos: content.js los pega en el Modo IA y envía la consulta.
-          const url = await chrome.runtime.sendMessage({ tipo: 'prepararIA', c: p.c });
+        if (p) {
+          // Foto actual (si hay) + qué es, modelo y para qué: content.js lo pega en el Modo IA y envía la consulta.
+          const url = await chrome.runtime.sendMessage({ tipo: 'prepararIA', c: p.c, buscar: $('#q').value.trim() });
           if (url) abrir(url);
-        } else if (foto) {
-          // Se abre Lens con la foto y content.js pasa esa búsqueda al Modo IA apenas carga.
-          await chrome.storage.local.set({ iaConFoto: Date.now() });
-          abrir(`https://lens.google.com/uploadbyurl?url=${encodeURIComponent(foto)}`);
         } else {
           const q = $('#q').value.trim();
           if (q) abrir(urlBusqueda('ia', q));

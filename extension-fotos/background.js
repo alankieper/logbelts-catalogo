@@ -302,33 +302,50 @@ function urlBusqueda(motor, q) {
 // ---------- Modo IA para "Próxima llegada" ----------
 // La foto del proveedor vive dentro de la extensión (no tiene link público), así que no se puede pasar por Lens.
 // Se deja preparada la consulta (foto + texto) y content.js la pega en el cuadro del Modo IA y la envía.
-function textoIA(p, conFoto = !!p.foto) {
+// Pedido para el Modo IA de Google: foto (si hay) + qué es, para qué máquina/modelo y para qué buscamos.
+function textoIA(p, conFoto = !!p.foto, modo = 'llegada', buscar = '') {
+  const proveedor = modo === 'llegada';
+  const nombre = (p.b && p.b !== p.n ? p.b : p.n || p.b || '').trim();
+  const oem = (p.o || []).filter(Boolean);
+  const tipo = [p.f && p.f !== 'Otros' ? p.f : '', p.s && p.s.toLowerCase() !== String(p.f).toLowerCase() ? p.s : ''].filter(Boolean).join(' › ');
   return [
-    'Necesito identificar este repuesto y conseguir fotos buenas de él para el catálogo de una distribuidora de repuestos de motores, motosierras y máquinas de jardín.',
-    conFoto ? 'La foto adjunta es la que manda el proveedor chino: es chica y de baja calidad, usala sólo como ayuda para reconocer el producto.' : '',
-    conFoto ? 'IMPORTANTE: si la foto está borrosa o sólo se ve la caja o el blíster, ignorala y trabajá con los datos de abajo. No me pidas otra foto: respondé igual.' : '',
-    'Datos del proveedor:',
+    proveedor
+      ? 'Necesito identificar este repuesto y conseguir fotos buenas de él para el catálogo de una distribuidora de repuestos de motores, motosierras y máquinas de jardín.'
+      : 'Necesito una foto mejor de este repuesto para la página web de una distribuidora de repuestos de motosierras, desmalezadoras y máquinas de jardín (LOGBELTS). La foto que tenemos hoy es chica o de mala calidad.',
+    conFoto
+      ? proveedor
+        ? 'La foto adjunta es la que manda el proveedor chino: es chica y de baja calidad, usala sólo como ayuda para reconocer el producto.'
+        : 'La foto adjunta es la que tenemos hoy en la página: usala para reconocer el producto exacto (forma, conectores, largo), no como modelo de calidad.'
+      : '',
+    conFoto ? 'IMPORTANTE: si la foto está borrosa o no se entiende, trabajá con los datos de abajo. No me pidas otra foto: respondé igual.' : '',
+    'Datos del producto:',
+    p.c && !proveedor ? `- Código LOGBELTS: ${p.c}` : '',
     p.prov ? `- Código del proveedor: ${p.prov}` : '',
-    `- Descripción: ${p.n}`,
+    `- Descripción: ${nombre}`,
+    buscar && buscar !== nombre ? `- También lo buscamos como: ${buscar}` : '',
     p.mk ? `- Marca o compatible con: ${p.mk}` : '',
-    p.f && p.f !== 'Otros' ? `- Tipo de producto: ${p.f}` : '',
+    tipo ? `- Tipo de producto: ${tipo}` : '',
+    oem.length ? `- Códigos originales (OEM): ${oem.join(', ')}` : '',
+    'FUNDAMENTAL: tiene que ser para la MISMA máquina y el MISMO modelo de la descripción (marca y números de modelo). Un repuesto parecido de otro modelo no sirve.',
     '\nRespondé corto, sólo con esto:',
-    '1. QUÉ ES: nombre en español y en inglés, para qué máquinas o motores sirve, y códigos OEM o equivalentes si los hay.',
-    `2. LAS 3 MEJORES FOTOS del mismo producto, ordenadas de la más parecida a la menos. MOSTRÁ CADA FOTO COMO IMAGEN en la respuesta (que se vea la foto, no sólo el nombre de la página). Para cada una: la imagen, el link, un porcentaje de coincidencia (0 a 100 %) con ${conFoto ? 'la foto del proveedor y ' : ''}la descripción, y en una sola línea por qué (qué coincide y qué no: forma, cantidad de agujeros o boquillas, modelo, medidas).`,
+    '1. QUÉ ES: nombre en español y en inglés, para qué máquinas y modelos sirve, y códigos OEM o equivalentes si los hay.',
+    `2. LAS 3 MEJORES FOTOS del mismo producto y modelo, ordenadas de la más parecida a la menos. MOSTRÁ CADA FOTO COMO IMAGEN en la respuesta (que se vea la foto, no sólo el nombre de la página). Para cada una: la imagen, el link, un porcentaje de coincidencia (0 a 100 %) con ${conFoto ? 'la foto adjunta y ' : ''}la descripción, y en una sola línea por qué (qué coincide y qué no: forma, conectores, agujeros, modelo, medidas).`,
     '3. Marcá con ⭐ la que recomendás usar. Si ninguna supera el 70 %, decilo claramente en vez de forzar una.',
-    'Preferí fotos grandes, nítidas y con fondo blanco. No agregues más opciones ni explicaciones largas.',
+    'Preferí fotos grandes (de 800 px o más), nítidas, con fondo blanco y sin marcas de agua. No agregues más opciones ni explicaciones largas.',
   ].filter(Boolean).join('\n');
 }
 
-async function prepararIA(p, sinFoto = false) {
+async function prepararIA(p, sinFoto = false, modo = 'llegada', buscar = '') {
   let foto = null;
-  if (!sinFoto && p.foto?.startsWith('llegada/')) {
-    const bytes = new Uint8Array(await (await fetch(chrome.runtime.getURL(p.foto))).arrayBuffer());
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    foto = `data:image/jpeg;base64,${btoa(bin)}`;
+  // La foto se pasa ya armada (data:) para que content.js la pueda pegar en Google sin problemas de permisos.
+  const origen = sinFoto ? null : p.foto?.startsWith('llegada/') ? chrome.runtime.getURL(p.foto) : fotoUrl(p.foto);
+  if (origen) {
+    try {
+      const res = await fetch(origen);
+      if (res.ok) foto = await aDataUrl(await res.blob());
+    } catch {}
   }
-  await chrome.storage.local.set({ iaPegar: { ts: Date.now(), texto: textoIA(p, !!foto), foto, nombre: `${p.c}.jpg` } });
+  await chrome.storage.local.set({ iaPegar: { ts: Date.now(), texto: textoIA(p, !!foto, modo, buscar), foto, nombre: `${p.c}.jpg` } });
   return 'https://www.google.com/search?udm=50&q=';
 }
 
@@ -337,11 +354,7 @@ async function prepararIA(p, sinFoto = false) {
 async function urlParaBuscar(prod, motor, modo) {
   await chrome.storage.local.set({ ultimoMotor: motor });
   const foto = fotoUrl(prod.foto);
-  if (motor === 'ia' && modo === 'llegada') return prepararIA(prod);
-  if (motor === 'ia' && foto) {
-    await chrome.storage.local.set({ iaConFoto: Date.now() });
-    return `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(foto)}`;
-  }
+  if (motor === 'ia') return prepararIA(prod, false, modo);
   return urlBusqueda(motor, prod.b);
 }
 
@@ -755,9 +768,11 @@ chrome.runtime.onMessage.addListener((msg, sender, responder) => {
     return true;
   }
   if (msg?.tipo === 'prepararIA') {
-    lista('llegada')
-      .then((l) => l.find((p) => p.c === msg.c))
-      .then((p) => (p ? prepararIA(p, !!msg.sinFoto) : null))
+    estado()
+      .then(async (e) => {
+        const p = (await lista(e.modo)).find((x) => x.c === msg.c);
+        return p ? prepararIA(p, !!msg.sinFoto, e.modo, msg.buscar || '') : null;
+      })
       .then(responder);
     return true;
   }
