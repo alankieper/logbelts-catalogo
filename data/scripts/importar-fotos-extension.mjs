@@ -2,7 +2,7 @@
  * Importa al catálogo las fotos juntadas con la extensión de Chrome (extension-fotos).
  *
  * Uso:  node data/scripts/importar-fotos-extension.mjs [carpeta] [--supabase]
- *   carpeta     por defecto: Descargas/fotos-catalogo
+ *   carpeta     por defecto: Descargas/Fotos del catálogo/Página web
  *   --supabase  además actualiza el campo `foto` en Supabase de los productos que cambian de archivo
  *
  * Por cada código:
@@ -23,7 +23,7 @@ sharp.cache(false);
 
 const args = process.argv.slice(2);
 const SUBIR = args.includes('--supabase');
-const SRC = args.find((a) => !a.startsWith('--')) || path.join(os.homedir(), 'Downloads', 'fotos-catalogo');
+const SRC = args.find((a) => !a.startsWith('--')) || path.join(os.homedir(), 'Downloads', 'Fotos del catálogo', 'Página web');
 const LADO = 1000;
 const MARGEN = 0.06;
 const CALIDAD = 85;

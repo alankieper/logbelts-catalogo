@@ -1,18 +1,30 @@
 {
   "manifest_version": 3,
   "name": "Logbelts · Fotos del catálogo",
-  "version": "1.7.0",
-  "description": "Mantené Alt y hacé clic sobre una foto para guardarla para el producto actual del catálogo.",
+  "version": "2.4.0",
+  "description": "Command + clic (Mac) o Alt + clic (Windows) sobre una foto para guardarla para el producto actual del catálogo.",
   "icons": {
     "16": "iconos/icono-16.png",
     "32": "iconos/icono-32.png",
     "48": "iconos/icono-48.png",
     "128": "iconos/icono-128.png"
   },
-  "permissions": ["sidePanel", "downloads", "storage", "contextMenus"],
-  "host_permissions": ["<all_urls>"],
-  "background": { "service_worker": "background.js" },
-  "side_panel": { "default_path": "panel.html" },
+  "permissions": [
+    "sidePanel",
+    "downloads",
+    "storage",
+    "contextMenus",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
   "action": {
     "default_title": "Abrir panel de fotos del catálogo",
     "default_icon": {
@@ -23,9 +35,34 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "commands": {
+    "saltar": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right"
+      },
+      "description": "Saltar al siguiente producto (y buscarlo)"
+    },
+    "anterior": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left"
+      },
+      "description": "Volver al producto anterior (y buscarlo)"
+    },
+    "deshacer": {
+      "suggested_key": {
+        "default": "Alt+Shift+Z"
+      },
+      "description": "Deshacer la última foto guardada"
+    }
+  }
 }
