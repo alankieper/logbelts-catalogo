@@ -175,7 +175,30 @@
     }
   }
 
+  // Conexión automática: si la extensión no está conectada y en este navegador está abierta la sesión
+  // del panel (Maestro), se pide la llave a la página misma (con su cookie) y se guarda. Sin contraseña.
+  async function conectarConSesion(avisarSiFalla = false) {
+    try {
+      const res = await fetch('/api/extension/login', { credentials: 'same-origin', cache: 'no-store' });
+      const j = await res.json().catch(() => ({}));
+      if (j.ok && j.token) {
+        await chrome.storage.local.set({ nubeToken: j.token });
+        avisar('✓ Extensión conectada a la página', 'Ya podés publicar fotos desde el panel.', 'ok');
+        return true;
+      }
+      if (avisarSiFalla) avisar('No pude conectar la extensión', j.error || 'Entrá al panel de administración con tu usuario y probá de nuevo.', 'alerta');
+    } catch {}
+    return false;
+  }
+
   if (ES_LOGBELTS) {
+    chrome.storage.local.get({ nubeToken: null }).then(({ nubeToken }) => !nubeToken && conectarConSesion());
+    chrome.runtime.onMessage.addListener((msg, _s, responder) => {
+      if (msg?.tipo === 'conectarConSesion') {
+        conectarConSesion(true).then(responder);
+        return true;
+      }
+    });
     chrome.storage.local.get({ revisarWeb: true }).then((r) => {
       revisarWeb = r.revisarWeb;
       marcarPagina();

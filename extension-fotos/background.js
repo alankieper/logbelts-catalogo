@@ -537,7 +537,18 @@ async function conToken() {
   const { nubeToken } = await chrome.storage.local.get({ nubeToken: null });
   return nubeToken;
 }
-const SIN_CONEXION = { ok: false, conectar: true, error: 'Primero conectá la extensión: escribí la contraseña del admin arriba y tocá Conectar.' };
+const SIN_CONEXION = { ok: false, conectar: true, error: 'Primero conectá la extensión con la página (botón «Conectar con mi sesión del admin», arriba).' };
+
+async function conectarConSesion() {
+  const tabs = await chrome.tabs.query({ url: [`${SITIO}/*`] });
+  for (const t of tabs) {
+    const ok = await chrome.tabs.sendMessage(t.id, { tipo: 'conectarConSesion' }).catch(() => false);
+    if (ok) return { ok: true };
+  }
+  // Ninguna pestaña de la página sirvió: se abre el panel; al cargar con la sesión abierta se conecta solo.
+  await chrome.tabs.create({ url: `${SITIO}/admin`, active: true });
+  return { ok: false, abierta: true, error: 'Abrí el panel de administración en una pestaña nueva. Si te pide entrar, entrá con tu usuario: la extensión se conecta sola.' };
+}
 
 async function fotoEnPagina(codigo) {
   const token = await conToken();
@@ -699,6 +710,10 @@ chrome.commands?.onCommand.addListener(async (cmd, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, responder) => {
+  if (msg?.tipo === 'conectarConSesion') {
+    conectarConSesion().catch((e) => ({ ok: false, error: e.message })).then(responder);
+    return true;
+  }
   if (msg?.tipo === 'fotoEnPagina') {
     fotoEnPagina(msg.codigo).catch((e) => ({ ok: false, error: e.message })).then(responder);
     return true;

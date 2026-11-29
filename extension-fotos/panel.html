@@ -27,10 +27,12 @@
     <div class="desplegable" id="cuenta" hidden>
       <div class="nube-login" id="nube-login" hidden>
         <p class="nube-nota">Para <strong>publicar fotos en la página</strong>, conectá la extensión una sola vez (dura 90 días).</p>
+        <button type="button" id="nube-sesion" class="primario">Conectar con mi sesión del admin</button>
+        <p class="nube-nota">Usa la sesión del panel que ya tenés abierta en Chrome. Si preferís, con la contraseña:</p>
         <label>Contraseña del admin de logbelts-web
           <input id="nube-pass" type="password" autocomplete="current-password">
         </label>
-        <button type="button" id="nube-entrar" class="primario">Conectar</button>
+        <button type="button" id="nube-entrar">Conectar con contraseña</button>
         <p class="nube-msg" id="nube-msg" role="status"></p>
       </div>
       <p class="nube-estado" id="nube-estado" hidden>● Conectado a la página: ya podés publicar fotos · <button type="button" class="link" id="nube-salir">Desconectar</button></p>

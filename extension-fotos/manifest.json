@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Logbelts · Fotos del catálogo",
-  "version": "2.5.1",
+  "version": "2.6.0",
   "description": "Command + clic (Mac) o Alt + clic (Windows) sobre una foto para guardarla para el producto actual del catálogo.",
   "icons": {
     "16": "iconos/icono-16.png",

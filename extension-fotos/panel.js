@@ -981,7 +981,7 @@ async function init() {
       if (r?.conectar) {
         abrirDesplegable('cuenta');
         scrollTo({ top: 0, behavior: 'smooth' });
-        $('#nube-pass').focus();
+        $('#nube-sesion').focus();
       }
       return;
     }
@@ -1100,6 +1100,15 @@ async function init() {
     if (r?.ok) abrirDesplegable(null); // conectado: se cierra el cuadro y queda sólo el ícono en verde
   };
   $('#nube-entrar').addEventListener('click', conectar);
+  $('#nube-sesion').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    b.textContent = 'Conectando…';
+    const r = await chrome.runtime.sendMessage({ tipo: 'conectarConSesion' }).catch(() => null);
+    b.disabled = false;
+    b.textContent = 'Conectar con mi sesión del admin';
+    $('#nube-msg').textContent = r?.ok ? '' : r?.error || 'No se pudo conectar.';
+  });
   $('#nube-pass').addEventListener('keydown', (e) => e.key === 'Enter' && conectar());
   $('#nube-salir').addEventListener('click', async () => {
     await chrome.storage.local.remove('nubeToken');
