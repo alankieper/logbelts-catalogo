@@ -25,20 +25,21 @@
     <ul class="lupa-res" id="lupa-res" hidden></ul>
 
     <div class="desplegable" id="cuenta" hidden>
-      <label>Destino de las fotos (pestaña Página web)
-        <select id="destino">
-          <option value="pc">Descargar a la compu (Descargas › Fotos del catálogo › Página web)</option>
-          <option value="nube">Subir a la web para aprobar (logbelts-web)</option>
-        </select>
-      </label>
       <div class="nube-login" id="nube-login" hidden>
+        <p class="nube-nota">Para <strong>publicar fotos en la página</strong>, conectá la extensión una sola vez (dura 90 días).</p>
         <label>Contraseña del admin de logbelts-web
           <input id="nube-pass" type="password" autocomplete="current-password">
         </label>
         <button type="button" id="nube-entrar" class="primario">Conectar</button>
         <p class="nube-msg" id="nube-msg" role="status"></p>
       </div>
-      <p class="nube-estado" id="nube-estado" hidden>● Conectado a logbelts-web · <button type="button" class="link" id="nube-salir">Desconectar</button></p>
+      <p class="nube-estado" id="nube-estado" hidden>● Conectado a la página: ya podés publicar fotos · <button type="button" class="link" id="nube-salir">Desconectar</button></p>
+      <label>Destino de las fotos (pestaña Página web)
+        <select id="destino">
+          <option value="pc">Descargar a la compu (Descargas › Fotos del catálogo › Página web)</option>
+          <option value="nube">Subir a la web para aprobar (logbelts-web)</option>
+        </select>
+      </label>
       <p class="nube-nota">Las otras pestañas siempre guardan en la compu, en Descargas › Fotos del catálogo.</p>
     </div>
 

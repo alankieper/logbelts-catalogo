@@ -388,11 +388,12 @@ async function renderNube() {
   const { destino, nubeToken } = await chrome.storage.local.get({ destino: 'pc', nubeToken: null });
   const quiereNube = destino === 'nube';
   const cuenta = $('#btn-cuenta');
-  cuenta.dataset.conectado = String(quiereNube && !!nubeToken);
-  cuenta.title = quiereNube && nubeToken ? 'Conectado a logbelts-web' : quiereNube ? 'Sin conectar: tocá para conectar con la web' : 'Guardando en la PC';
+  // La conexión sirve para publicar fotos en la página, se descarguen o no a la compu.
+  cuenta.dataset.conectado = String(!!nubeToken);
+  cuenta.title = nubeToken ? 'Conectado a la página' : 'Sin conectar: tocá para conectar con la página';
   $('#destino').value = destino;
-  $('#nube-login').hidden = !quiereNube || !!nubeToken;
-  $('#nube-estado').hidden = !quiereNube || !nubeToken;
+  $('#nube-login').hidden = !!nubeToken;
+  $('#nube-estado').hidden = !nubeToken;
   $('#carpeta').textContent =
     MODO === 'web' && quiereNube && nubeToken ? 'la bandeja "Fotos pendientes" del admin de la web' : rutaVisible(MODOS[MODO].carpeta, '(familia) › (subcategoría)');
 }
@@ -977,7 +978,11 @@ async function init() {
     b.textContent = 'Publicar en la página';
     if (!r?.ok) {
       mensajeComparar(r?.error || 'No se pudo publicar.', 'error');
-      if (r?.conectar) abrirDesplegable('cuenta');
+      if (r?.conectar) {
+        abrirDesplegable('cuenta');
+        scrollTo({ top: 0, behavior: 'smooth' });
+        $('#nube-pass').focus();
+      }
       return;
     }
     HOY.delete(c);

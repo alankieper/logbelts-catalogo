@@ -537,7 +537,7 @@ async function conToken() {
   const { nubeToken } = await chrome.storage.local.get({ nubeToken: null });
   return nubeToken;
 }
-const SIN_CONEXION = { ok: false, conectar: true, error: 'Conectá la extensión con la página: ícono de cuenta (arriba) y la contraseña del admin.' };
+const SIN_CONEXION = { ok: false, conectar: true, error: 'Primero conectá la extensión: escribí la contraseña del admin arriba y tocá Conectar.' };
 
 async function fotoEnPagina(codigo) {
   const token = await conToken();
@@ -641,7 +641,7 @@ async function mejorar(codigo, foto, tabOrigen, nombrePagina) {
     const nombre = String(nombrePagina || '').replace(/\s+/g, ' ').trim().slice(0, 140);
     const q = (await catalogoWeb()).find((x) => x.c === codigo) || (nombre ? { c: codigo, n: nombre, b: nombre, f: '', s: '', foto: null, px: null } : null);
     if (!q) return { ok: false, error: `No encontré el código ${codigo} en el catálogo de la extensión.` };
-    p = { c: q.c, n: q.n, b: q.b, f: q.f, s: q.s, foto: q.foto, px: q.px, m: 'manual', v: 0, o: [], mk: null, nota: 'Elegido desde la página web.' };
+    p = { c: q.c, n: q.n, b: q.b, f: q.f, s: q.s, foto: foto || q.foto, px: q.px, m: 'manual', v: 0, o: [], mk: null, nota: 'Elegido desde la página web.' };
     const k = clave('web', 'extras');
     const { [k]: extras } = await chrome.storage.local.get({ [k]: [] });
     await chrome.storage.local.set({ [k]: [...extras.filter((x) => x.c !== codigo), p] });
