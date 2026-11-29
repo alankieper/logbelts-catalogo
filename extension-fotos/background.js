@@ -79,6 +79,10 @@ function configurar() {
 }
 chrome.runtime.onInstalled.addListener(async () => {
   configurar();
+  // Las páginas que ya estaban abiertas reciben la versión nueva sin tener que recargarlas.
+  chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }).then((tabs) => {
+    for (const t of tabs) chrome.scripting?.executeScript({ target: { tabId: t.id }, files: ['content.js'] }).catch(() => {});
+  });
   const { carpetaUnica } = await chrome.storage.local.get({ carpetaUnica: false });
   if (!carpetaUnica) await chrome.storage.local.set({ carpetaUnica: true, destino: 'pc' });
   chrome.contextMenus.removeAll(() =>

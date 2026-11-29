@@ -1,8 +1,11 @@
 // Alt + clic (Command + clic en la Mac) sobre cualquier foto de la página -> se guarda para el producto actual.
 // Si la foto ya se usó para otro producto, se guarda igual con el código del producto actual.
 (() => {
-  if (window.__lbFotos) return;
-  window.__lbFotos = true;
+  // Una sola copia viva por página. Si la extensión se recargó, la copia vieja queda "huérfana":
+  // se apaga sola y la nueva (que la extensión inyecta al actualizarse) toma su lugar.
+  const viva = () => !!chrome.runtime?.id;
+  if (window.__lbFotos?.viva?.()) return;
+  window.__lbFotos = { viva };
 
   // "Google Modo IA con la foto actual": el panel abre Lens con la foto (Google la muestra como búsqueda udm=26)
   // y acá se pasa esa misma búsqueda al Modo IA (udm=50). Sólo si el pedido vino del panel en el último minuto.
@@ -67,7 +70,7 @@
   const MARCA = '#2f52a8';
 
   // ---------- página web de Logbelts: puntos de calidad y "buscar una mejor" ----------
-  const ES_LOGBELTS = /logbelts/i.test(location.hostname) && !location.pathname.startsWith('/admin');
+  const ES_LOGBELTS = /logbelts/i.test(location.hostname);
   const INFO = new Map(); // código -> { estado, px, nombre } | null
   const PUNTOS = new WeakMap(); // img -> punto
   const COLOR_ESTADO = { mala: '#d92d20', regular: '#f79009', buena: '#12b76a', nueva: '#2f52a8' };
@@ -365,6 +368,7 @@
 
   let pendiente = false;
   addEventListener('mousemove', (e) => {
+    if (!viva()) return;
     if (!conTecla(e)) return marco?.style.display === 'block' && ocultarMarco();
     if (pendiente) return;
     pendiente = true;
@@ -430,6 +434,7 @@
   const conAlt = (e) => conTecla(e) && e.button === 0 && !e.ctrlKey && (MAC || !e.metaKey);
 
   addEventListener('mousedown', (e) => {
+    if (!viva()) return;
     if (conAlt(e) && fotoEn(e.clientX, e.clientY)) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -437,6 +442,7 @@
   }, true);
 
   addEventListener('click', async (e) => {
+    if (!viva()) return;
     if (!conAlt(e)) return;
     const el = fotoEn(e.clientX, e.clientY);
     if (!el) return;
