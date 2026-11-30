@@ -56,3 +56,11 @@ export async function cambiarMostrarMaterial(formData) {
   revalidatePath('/admin/ajustes');
   redirect(r.ok ? '/admin/ajustes?ok=1' : '/admin/ajustes?errGate=1');
 }
+
+// Protección de las fotos de la web contra descarga (clic derecho, arrastrar, mantener apretado).
+export async function cambiarProtegerFotos(formData) {
+  await exigirPermiso('ajustes');
+  const r = await guardarAjustes({ protegerFotos: formData.get('activo') === '1' });
+  revalidatePath('/admin/ajustes');
+  redirect(r.ok ? '/admin/ajustes?ok=1' : '/admin/ajustes?errGate=1');
+}

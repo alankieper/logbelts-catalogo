@@ -2,6 +2,7 @@ import './globals.css';
 import { SITE_URL, robotsMeta } from '../lib/seo';
 import { MARCA, enFrase } from '../lib/marca';
 import RegistrarVisita from './components/RegistrarVisita';
+import ProtegerFotos from './components/ProtegerFotos';
 
 const TITULO_CATALOGO = `Catálogo ${MARCA.nombre}`;
 
@@ -64,6 +65,7 @@ export default function RootLayout({ children }) {
       <body>
         {children}
         <RegistrarVisita />
+        <ProtegerFotos />
       </body>
     </html>
   );

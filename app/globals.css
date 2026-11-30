@@ -1288,3 +1288,12 @@ body {
   /* espacio al final de la página para que los botones no tapen el último contenido */
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+/* ===== Fotos protegidas (components/ProtegerFotos.js) ===== */
+/* Sin menú de "Descargar imagen" al mantener apretada la foto en el celular, sin arrastrarla y sin seleccionarla. */
+html[data-fotos-protegidas] img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

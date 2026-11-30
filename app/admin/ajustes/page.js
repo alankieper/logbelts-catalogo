@@ -1,15 +1,15 @@
 import AdminHeader from '../AdminHeader';
 import { gateClientesActivo } from '../../../lib/config';
 import { leerVisitantes } from '../../../lib/visitantes';
-import { cambiarGateClientes, cambiarMostrarMaterial } from '../configActions';
-import { mostrarMaterial } from '../../../lib/ajustes';
+import { cambiarGateClientes, cambiarMostrarMaterial, cambiarProtegerFotos } from '../configActions';
+import { mostrarMaterial, protegerFotos } from '../../../lib/ajustes';
 import { usuarioPanel } from '../../../lib/sesionServidor';
 
 export const dynamic = 'force-dynamic';
 
 // Interruptores de la web pública. Por ahora: pedir datos (empresa + teléfono) antes de ver el catálogo.
 export default async function Ajustes({ searchParams }) {
-  const [activo, visitantes, material, yo] = await Promise.all([gateClientesActivo(), leerVisitantes(), mostrarMaterial(), usuarioPanel()]);
+  const [activo, visitantes, material, yo, fotos] = await Promise.all([gateClientesActivo(), leerVisitantes(), mostrarMaterial(), usuarioPanel(), protegerFotos()]);
   return (
     <>
       <AdminHeader activo="ajustes" />
@@ -33,6 +33,21 @@ export default async function Ajustes({ searchParams }) {
             <form action={cambiarGateClientes}>
               <input type="hidden" name="activo" value={activo ? '0' : '1'} />
               <button type="submit" className={activo ? 'mgate-btn on' : 'mgate-btn'}>{activo ? 'Apagar' : 'Prender'}</button>
+            </form>
+          </section>
+
+          <section className="mcard mgate">
+            <div className="mgate-txt">
+              <h2>Proteger las fotos {fotos ? <span className="aj-estado aj-estado--on">Prendido</span> : <span className="aj-estado">Apagado</span>}</h2>
+              <p className="mut">
+                {fotos
+                  ? 'Las fotos no se pueden guardar con el clic derecho, arrastrar al escritorio ni descargar manteniéndolas apretadas en el celular. Una captura de pantalla no se puede impedir. En «Material para tu comercio» se siguen pudiendo descargar.'
+                  : 'Cualquiera puede guardar las fotos de la web con el clic derecho o manteniéndolas apretadas en el celular.'}
+              </p>
+            </div>
+            <form action={cambiarProtegerFotos}>
+              <input type="hidden" name="activo" value={fotos ? '0' : '1'} />
+              <button type="submit" className={fotos ? 'mgate-btn on' : 'mgate-btn'}>{fotos ? 'Apagar' : 'Prender'}</button>
             </form>
           </section>
 
