@@ -110,7 +110,7 @@
 @keyframes sitio-buscador { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 600px) { .buscador__fila input { font-size: 16px; } .buscador__fila .boton span { display: none; } .buscador__fila .boton { padding: 8px 14px; } }
 .sitio-nav { display: flex; gap: 4px; margin-left: auto; }
-.sitio-nav a { padding: 10px 12px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; color: rgba(255,255,255,.82); transition: color .15s, background-color .15s; }
+.sitio-nav a { padding: 10px 12px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; color: rgba(255,255,255,.82); transition: color .15s, background-color .15s; }
 .sitio-nav a:hover { color: #fff; background: rgba(255,255,255,.08); }
 .sitio-nav a[aria-current='page'] { color: #fff; background: rgba(255,255,255,.12); }
 .sitio-nav a.destacado { color: #fff; font-weight: 700; box-shadow: inset 0 -2px 0 var(--marca-claro); border-radius: 6px 6px 0 0; }
@@ -841,7 +841,7 @@ body:has(.pedido-fab) .whatsapp-flotante { bottom: 82px; }
   .sitio-nav a { padding-inline: 9px; }
   .sitio-header__fila > .tema-boton { margin-left: -12px; }
 }
-@media (min-width: 1181px) and (max-width: 1259px) { .buscar-boton__texto { display: none; } .buscar-boton { padding: 0; width: 44px; } }
+@media (min-width: 1181px) and (max-width: 1379px) { .buscar-boton__texto { display: none; } .buscar-boton { padding: 0; width: 44px; } }
 
 /* Página Temporada */
 .temporada-cabecera { padding: 90px 0 70px; }
