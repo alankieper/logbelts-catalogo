@@ -837,11 +837,11 @@ body:has(.pedido-fab) .whatsapp-flotante { bottom: 82px; }
    lupa y tema entren en una fila; en los anchos más justos la lupa queda solo con el ícono. */
 .sitio-header__logo { flex: none; }
 @media (min-width: 1181px) {
-  .sitio-header__fila { gap: 22px; }
-  .sitio-nav a { padding-inline: 9px; }
-  .sitio-header__fila > .tema-boton { margin-left: -12px; }
+  .sitio-header__fila { gap: 16px; }
+  .sitio-nav a { padding-inline: 6px; white-space: nowrap; }
+  .sitio-header__fila > .tema-boton { margin-left: -6px; }
 }
-@media (min-width: 1181px) and (max-width: 1259px) { .buscar-boton__texto { display: none; } .buscar-boton { padding: 0; width: 44px; } }
+@media (min-width: 1181px) and (max-width: 1259px) { .buscar-boton__texto { display: none; } .buscar-boton:not(.dist-boton) { padding: 0; width: 44px; } }
 
 /* Página Temporada */
 .temporada-cabecera { padding: 90px 0 70px; }

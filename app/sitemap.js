@@ -39,7 +39,7 @@ export default async function sitemap() {
       })),
     ]) : []),
     { url: `${SITE_URL}/buscar`, lastModified: now, changeFrequency: 'weekly', priority: 0.3 },
-    ...(modulo('despiece') ? [{ url: `${SITE_URL}/despiece`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 }] : []),
+    ...si('despiece', ['/despiece', '/despiece-2']).map(p => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 })),
   ];
 
   for (const f of familias) {
